@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Petualangan Belajar SD Kelas 1-2 (Tema Pink)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Nunito', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFF5F8',
+                        warm: '#FFEBF2',
+                        math: {
+                            light: '#FCE7F3',
+                            DEFAULT: '#EC4899',
+                            dark: '#DB2777',
+                            accent: '#F472B6'
+                        },
+                        eng: {
+                            light: '#F3E8FF',
+                            DEFAULT: '#A855F7',
+                            dark: '#9333EA',
+                            accent: '#C084FC'
+                        },
+                        mint: {
+                            light: '#DCFCE7',
+                            DEFAULT: '#16A34A',
+                            dark: '#15803D'
+                        }
+                    },
+                    boxShadow: {
+                        '3d-pink': '0 5px 0 #DB2777',
+                        '3d-purple': '0 5px 0 #9333EA',
+                        '3d-green': '0 5px 0 #15803D',
+                        '3d-gray': '0 4px 0 #CBD5E1',
+                        'card': '0 10px 25px -5px rgba(236, 72, 153, 0.12), 0 4px 10px -2px rgba(236, 72, 153, 0.06)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFF5F8;
+            color: #1E293B;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* Tombol 3D Tactile */
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 transparent !important;
+        }
+
+        /* Animasi Mengambang Maskot */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Animasi Pop In */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Animasi Shake saat salah */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Custom Scrollbar Pink */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFEBF2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #F472B6;
+            border-radius: 99px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-pink-200">
+
+    <!-- Canvas Konfeti Fullscreen -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+
+    <!-- Top Navigation / Header Bar -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-pink-100 px-4 py-3 shadow-sm">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+            <!-- Tombol Home / Judul -->
+            <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center text-white text-xl shadow-sm group-hover:scale-105 transition-transform">
+                    🎀
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-base sm:text-lg leading-tight text-slate-800">Petualangan Belajar</h1>
+                    <p class="text-[11px] sm:text-xs font-semibold text-pink-600">Kelas 1 & 2 SD • Ceria</p>
+                </div>
+            </button>
+
+            <!-- Status Gamifikasi Ringkas & Audio Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Daily Streak -->
+                <div class="flex items-center gap-1 bg-pink-50 border border-pink-200 px-2.5 py-1.5 rounded-xl" title="Api Semangat Harian">
+                    <span class="text-base sm:text-lg">🔥</span>
+                    <span id="header-streak" class="font-display font-extrabold text-sm text-pink-600">0</span>
+                </div>
+
+                <!-- Total Bintang -->
+                <div class="flex items-center gap-1 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl" title="Total Bintang Terkumpul">
+                    <span class="text-base sm:text-lg">⭐</span>
+                    <span id="header-stars" class="font-display font-extrabold text-sm text-amber-600">0</span>
+                </div>
+
+                <!-- Tombol Suara -->
+                <button id="btn-sound" onclick="toggleSound()" class="w-10 h-10 rounded-xl bg-pink-50 hover:bg-pink-100 flex items-center justify-center text-lg transition-colors" title="Suara Efek">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama Aplikasi -->
+    <main id="app-container" class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 pb-24">
+        <!-- Konten dirender secara dinamis oleh JavaScript -->
+    </main>
+
+    <!-- Modal Kartu Pintar (Fitur Rekomendasi #3) -->
+    <div id="flashcard-modal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border-t-4 border-pink-400 animate-pop max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-pink-100">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">💡</span>
+                    <div>
+                        <h3 id="flashcard-title" class="font-display font-extrabold text-lg text-slate-800">Kartu Pintar</h3>
+                        <p class="text-xs text-slate-500">Bantuan rumus & kosakata kunci level ini</p>
+                    </div>
+                </div>
+                <button onclick="closeFlashcard()" class="w-9 h-9 rounded-full bg-pink-50 hover:bg-pink-100 flex items-center justify-center font-bold text-pink-600">✕</button>
+            </div>
+            
+            <div id="flashcard-body" class="py-4 overflow-y-auto space-y-3 flex-1">
+                <!-- Isi Kartu Pintar -->
+            </div>
+
+            <button onclick="closeFlashcard()" class="w-full py-3.5 rounded-2xl bg-math hover:bg-math-dark text-white font-display font-extrabold text-base shadow-md transition-colors mt-2">
+                Paham, Lanjut Main! 💖
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Input / Edit Nama Siswa -->
+    <div id="name-modal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl animate-pop">
+            <div class="text-center mb-4">
+                <div class="w-16 h-16 bg-pink-100 rounded-full flex items-center justify-center text-3xl mx-auto mb-3">🎀</div>
+                <h3 class="font-display font-extrabold text-xl text-slate-800">Siapa Nama Kamu?</h3>
+                <p class="text-sm text-slate-500 mt-1">Nama ini akan dicetak di Sertifikat Kelulusan kamu nanti!</p>
+            </div>
+            <input type="text" id="student-name-input" maxlength="28" placeholder="Contoh: Rara Cantik" 
+                   class="w-full px-4 py-3.5 rounded-2xl border-2 border-pink-200 focus:border-math focus:outline-none font-display font-bold text-center text-lg text-slate-800 mb-4">
+            <div class="flex gap-2">
+                <button onclick="closeNameModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-display font-bold text-slate-600">Batal</button>
+                <button onclick="saveStudentName()" class="flex-1 py-3 rounded-2xl bg-math hover:bg-math-dark font-display font-extrabold text-white shadow-md">Simpan Nama</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi Non-Blocking -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-pink-600 text-white px-5 py-3 rounded-2xl shadow-xl font-semibold text-sm flex items-center gap-2 animate-pop">
+        <span id="toast-icon">✨</span>
+        <span id="toast-msg">Pesan</span>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. DATA KURIKULUM KELAS 1-2 SD (TOTAL 20 LEVEL: 10 MATEMATIKA + 10 B. INGGRIS)
+           ========================================================================== */
+        const CURRICULUM = {
+            math: {
+                id: 'math',
+                title: 'Matematika Ceria',
+                subtitle: '10 Level: Angka, Tambah, Kurang, Kali, Bagi, Waktu, Uang & Pengukuran',
+                mascotName: 'Mimi si Kelinci Lucu',
+                mascotEmoji: '🐰',
+                theme: 'math',
+                levels: [
+                    // LEVEL 1
+                    {
+                        id: 1,
+                        title: 'Mengenal Angka 1 sampai 20',
+                        shortDesc: 'Menghitung benda lucu dan membandingkan lebih banyak / sedikit.',
+                        concepts: [
+                            {
+                                icon: '🔢',
+                                title: 'Urutan Angka 1 sampai 20',
+                                points: [
+                                    'Angka 1 sampai 10: <b>1, 2, 3, 4, 5, 6, 7, 8, 9, 10</b>.',
+                                    'Angka 11 sampai 20: <b>11, 12, 13, 14, 15, 16, 17, 18, 19, 20</b>.',
+                                    'Hitunglah benda satu per satu dari kiri ke kanan.'
+                                ],
+                                example: 'Contoh: 🍓🍓🍓🍓 = Ada <b>4 buah stroberi</b>.'
+                            },
+                            {
+                                icon: '⚖️',
+                                title: 'Lebih Banyak & Lebih Sedikit',
+                                points: [
+                                    'Angka yang letaknya <b>lebih kanan</b> nilainya lebih besar.',
+                                    'Contoh: 8 <b>lebih banyak</b> dari 5 | 3 <b>lebih sedikit</b> dari 7.'
+                                ],
+                                example: 'Contoh: Manakah lebih banyak, 9 permen atau 6 permen? Jawab: <b>9 permen</b>!'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Angka Sesudah', desc: 'Sesudah 7 adalah 8 | Sesudah 14 adalah 15' },
+                            { term: 'Angka Sebelum', desc: 'Sebelum 10 adalah 9 | Sebelum 20 adalah 19' },
+                            { term: 'Perbandingan', desc: 'Lebih besar = lebih banyak | Lebih kecil = lebih sedikit' }
+                        ],
+                        practice: [
+                            {
+                                q: 'Ada berapa bunga di bawah ini? 🌸 🌸 🌸 🌸 🌸',
+                                options: ['4 bunga', '5 bunga', '6 bunga', '3 bunga'],
+                                answer: 1,
+                                hint: 'Yuk hitung bersama jarimu dari kiri: 1, 2, 3, 4, ...'
+                            },
+                            {
+                                q: 'Angka berapakah yang datang TEPAT SESUDAH angka 12?',
+                                options: ['11', '13', '14', '10'],
+                                answer: 1,
+                                hint: 'Coba sebutkan urutan angka: 10, 11, 12, ...'
+                            },
+                            {
+                                q: 'Manakah angka yang PALING BESAR di bawah ini?',
+                                options: ['8', '15', '11', '9'],
+                                answer: 1,
+                                hint: 'Angka yang paling belakang saat berhitung 1 sampai 20 adalah yang terbesar!'
+                            },
+                            {
+                                q: 'Ada berapa kupu-kupu di sini? 🦋 🦋 🦋 🦋 🦋 🦋 🦋',
+                                options: ['5 kupu-kupu', '6 kupu-kupu', '7 kupu-kupu', '8 kupu-kupu'],
+                                answer: 2,
+                                hint: 'Hitung pelan-pelan satu per satu dari kiri ke kanan ya!'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Hitung jumlah apel ini: 🍎 🍎 🍎 🍎 🍎 🍎', options: ['5', '6', '7', '8'], answer: 1 },
+                            { q: 'Angka sebelum angka 16 adalah...', options: ['14', '15', '17', '18'], answer: 1 },
+                            { q: 'Urutan yang benar dari paling kecil adalah...', options: ['5, 3, 7', '3, 5, 7', '7, 5, 3', '5, 7, 3'], answer: 1 },
+                            { q: '14 lebih _____ daripada 9.', options: ['sedikit', 'banyak', 'kecil', 'sama'], answer: 1 },
+                            { q: 'Angka sesudah 18 adalah...', options: ['17', '19', '20', '16'], answer: 1 }
+                        ]
+                    },
+
+                    // LEVEL 2
+                    {
+                        id: 2,
+                        title: 'Penjumlahan Seru (+)',
+                        shortDesc: 'Menjumlahkan benda dan angka 1 sampai 20 dengan mudah.',
+                        concepts: [
+                            {
+                                icon: '➕',
+                                title: 'Arti Penjumlahan (+)',
+                                points: [
+                                    'Menjumlahkan artinya <b>menggabungkan</b> atau <b>menambah</b> benda supaya jadi lebih banyak.',
+                                    'Simbolnya adalah tanda <b>tambah (+)</b>.'
+                                ],
+                                example: 'Contoh: 3 + 2 → 🍬🍬🍬 + 🍬🍬 = <b>5 permen</b>.'
+                            },
+                            {
+                                icon: '✋',
+                                title: 'Cara Cepat: Simpan di Mulut, Tambah di Jari',
+                                points: [
+                                    'Simpan angka yang <b>lebih besar</b> di ingatan/mulut.',
+                                    'Angkat jari sebanyak angka yang kecil, lalu lanjutkan menghitung!'
+                                ],
+                                example: 'Contoh: 7 + 3 → Simpan 7, angkat 3 jari → <b>8, 9, 10!</b>'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Kata Kunci Tambah', desc: 'Datang lagi, membeli lagi, diberi ibu, jumlah seluruhnya.' },
+                            { term: 'Pasangan Angka 10', desc: '9+1=10 | 8+2=10 | 7+3=10 | 6+4=10 | 5+5=10' },
+                            { term: 'Tambah Angka 0', desc: 'Angka berapa pun ditambah 0 hasilnya tetap sama! (6 + 0 = 6)' }
+                        ],
+                        practice: [
+                            {
+                                q: 'Berapakah hasil dari 4 + 3?',
+                                options: ['6', '7', '8', '5'],
+                                answer: 1,
+                                hint: 'Simpan 4, angkat 3 jari: lanjut hitung 5, 6, ...'
+                            },
+                            {
+                                q: 'Rara punya 5 pita pink. Ibu memberi 4 pita lagi. Berapa jumlah pita Rara sekarang?',
+                                options: ['8 pita', '9 pita', '10 pita', '7 pita'],
+                                answer: 1,
+                                hint: 'Hitung 5 + 4! Simpan 5, angkat 4 jari lalu lanjutkan hitungannya.'
+                            },
+                            {
+                                q: 'Berapakah hasil dari 8 + 2?',
+                                options: ['9', '10', '11', '12'],
+                                answer: 1,
+                                hint: '8 dan 2 adalah pasangan angka ajaib! Habis 8: 9, ...'
+                            },
+                            {
+                                q: 'Hasil dari 6 + 5 adalah...',
+                                options: ['10', '11', '12', '13'],
+                                answer: 1,
+                                hint: 'Simpan 6 di mulut, angkat 5 jari: 7, 8, 9, 10, ...'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Hasil dari 3 + 5 adalah...', options: ['7', '8', '9', '6'], answer: 1 },
+                            { q: 'Hasil dari 7 + 4 adalah...', options: ['10', '11', '12', '13'], answer: 1 },
+                            { q: '9 + 0 = ...', options: ['0', '9', '10', '8'], answer: 1 },
+                            { q: 'Adi punya 6 kelereng, Budi punya 6 kelereng. Jumlah semuanya ada...', options: ['10', '11', '12', '13'], answer: 2 },
+                            { q: 'Hasil dari 8 + 5 adalah...', options: ['12', '13', '14', '15'], answer: 1 }
+                        ]
+                    },
+
+                    // LEVEL 3
+                    {
+                        id: 3,
+                        title: 'Pengurangan Pintar (−)',
+                        shortDesc: 'Belajar menghitung mundur dan mencari sisa benda.',
+                        concepts: [
+                            {
+                                icon: '➖',
+                                title: 'Arti Pengurangan (−)',
+                                points: [
+                                    'Mengurangkan artinya <b>mengambil</b> atau <b>berkurang</b> supaya lebih sedikit.',
+                                    'Simbolnya adalah tanda <b>kurang (−)</b>.'
+                                ],
+                                example: 'Contoh: 5 − 2 → Ada 5 kue, dimakan 2, sisa <b>3 kue</b>.'
+                            },
+                            {
+                                icon: '⏪',
+                                title: 'Cara Cepat: Hitung Mundur',
+                                points: [
+                                    'Sebutkan angka pertama, lalu <b>hitung mundur</b> sebanyak angka kedua menggunakan jari.'
+                                ],
+                                example: 'Contoh: 9 − 3 → Dari 9 mundur 3 jari: <b>8, 7, 6!</b>'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Kata Kunci Kurang', desc: 'Dimakan, pecah, hilang, diberikan, sisa sekarang.' },
+                            { term: 'Kurang dengan Diri Sendiri', desc: 'Contoh: 5 − 5 = 0 | 8 − 8 = 0' },
+                            { term: 'Kurang Angka 0', desc: 'Angka dikurangi 0 hasilnya tetap sama (7 − 0 = 7)' }
+                        ],
+                        practice: [
+                            {
+                                q: 'Berapakah hasil dari 7 − 2?',
+                                options: ['4', '5', '6', '9'],
+                                answer: 1,
+                                hint: 'Hitung mundur dari 7 sebanyak 2 jari: 6, ...'
+                            },
+                            {
+                                q: 'Ada 8 balon pink. Tiba-tiba 3 balon meletus! Berapa sisa balonnya?',
+                                options: ['4 balon', '5 balon', '6 balon', '11 balon'],
+                                answer: 1,
+                                hint: '8 dikurangi 3. Mundur dari 8 sebanyak 3 langkah: 7, 6, ...'
+                            },
+                            {
+                                q: 'Hasil dari 10 − 4 adalah...',
+                                options: ['5', '6', '7', '8'],
+                                answer: 1,
+                                hint: 'Angkat 10 jarimu, lalu lipat 4 jari. Hitung jari yang masih berdiri!'
+                            },
+                            {
+                                q: 'Berapakah hasil dari 12 − 3?',
+                                options: ['8', '9', '10', '11'],
+                                answer: 1,
+                                hint: 'Hitung mundur dari 12 sebanyak 3 jari: 11, 10, ...'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Hasil dari 6 − 3 adalah...', options: ['2', '3', '4', '9'], answer: 1 },
+                            { q: 'Hasil dari 9 − 4 adalah...', options: ['4', '5', '6', '7'], answer: 1 },
+                            { q: 'Ibu punya 10 telur, pecah 2 butir. Sisa telur Ibu adalah...', options: ['7', '8', '9', '12'], answer: 1 },
+                            { q: '11 − 5 = ...', options: ['5', '6', '7', '8'], answer: 1 },
+                            { q: 'Hasil dari 8 − 8 adalah...', options: ['8', '1', '0', '16'], answer: 2 }
+                        ]
+                    },
+
+                    // LEVEL 4
+                    {
+                        id: 4,
+                        title: 'Perkalian Dasar (Penjumlahan Berulang)',
+                        shortDesc: 'Mengenal perkalian 1, 2, 3 dan 5 sebagai penjumlahan berulang.',
+                        concepts: [
+                            {
+                                icon: '✖️',
+                                title: 'Apa Itu Perkalian (×)?',
+                                points: [
+                                    'Perkalian adalah <b>penjumlahan angka yang sama secara berulang</b>.',
+                                    'Contoh: <b>3 × 2</b> artinya angka 2 dijumlahkan sebanyak 3 kali: <b>2 + 2 + 2 = 6</b>.'
+                                ],
+                                example: 'Contoh: 2 keranjang masing-masing isi 4 apel → 2 × 4 = 4 + 4 = <b>8 apel</b>.'
+                            },
+                            {
+                                icon: '✨',
+                                title: 'Trik Ajaib Perkalian 1 dan 0',
+                                points: [
+                                    'Semua angka dikali <b>1</b> hasilnya <b>angka itu sendiri</b> (5 × 1 = 5).',
+                                    'Semua angka dikali <b>0</b> hasilnya pasti <b>0</b> (5 × 0 = 0).'
+                                ],
+                                example: 'Contoh: 3 × 5 = 5 + 5 + 5 = <b>15</b>!'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Perkalian 2 (Ganda)', desc: '2×2=4 | 2×3=6 | 2×4=8 | 2×5=10' },
+                            { term: 'Perkalian 5', desc: '5×1=5 | 5×2=10 | 5×3=15 | 5×4=20' },
+                            { term: 'Perkalian 0 & 1', desc: 'Dikali 0 = 0 | Dikali 1 = tetap sama!' }
+                        ],
+                        practice: [
+                            {
+                                q: 'Berapakah hasil dari 2 × 3? (sama dengan 3 + 3)',
+                                options: ['5', '6', '7', '8'],
+                                answer: 1,
+                                hint: 'Hitung saja penjumlahan berulangnya: 3 + 3 = ...'
+                            },
+                            {
+                                q: 'Ada 3 piring, setiap piring ada 2 donat pink. Berapa semua donatnya?',
+                                options: ['5 donat', '6 donat', '7 donat', '8 donat'],
+                                answer: 1,
+                                hint: 'Hitung 3 × 2 = 2 + 2 + 2 = ...'
+                            },
+                            {
+                                q: 'Hasil dari 2 × 5 adalah...',
+                                options: ['7', '10', '12', '15'],
+                                answer: 1,
+                                hint: '2 × 5 artinya 5 + 5. Hitung jarimu kiri dan kanan!'
+                            },
+                            {
+                                q: 'Berapakah hasil dari 7 × 1?',
+                                options: ['1', '7', '8', '0'],
+                                answer: 1,
+                                hint: 'Ingat trik ajaib! Angka berapa pun dikali 1 hasilnya angka itu sendiri.'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Bentuk penjumlahan dari 3 × 4 adalah...', options: ['3 + 4', '4 + 4 + 4', '3 + 3 + 3', '4 + 4'], answer: 1 },
+                            { q: 'Hasil dari 2 × 4 adalah...', options: ['6', '8', '10', '12'], answer: 1 },
+                            { q: 'Hasil dari 3 × 3 adalah...', options: ['6', '8', '9', '12'], answer: 2 },
+                            { q: 'Hasil dari 3 × 5 adalah...', options: ['8', '10', '15', '20'], answer: 2 },
+                            { q: 'Hasil dari 9 × 0 adalah...', options: ['9', '1', '0', '90'], answer: 2 }
+                        ]
+                    },
+
+                    // LEVEL 5
+                    {
+                        id: 5,
+                        title: 'Mengenal Bangun Datar',
+                        shortDesc: 'Lingkaran, segitiga, persegi & persegi panjang di sekitar kita.',
+                        concepts: [
+                            {
+                                icon: '📐',
+                                title: '4 Bangun Datar Utama',
+                                points: [
+                                    '<b>Lingkaran</b> (⭕): bulat, tidak punya sudut (contoh: roda, jam dinding bulat).',
+                                    '<b>Segitiga</b> (🔺): punya <b>3 sisi</b> dan <b>3 sudut</b> (contoh: penggaris segitiga).'
+                                ],
+                                example: 'Contoh: Potongan pizza berbentuk <b>Segitiga</b>!'
+                            },
+                            {
+                                icon: '⬛',
+                                title: 'Persegi & Persegi Panjang',
+                                points: [
+                                    '<b>Persegi:</b> punya 4 sisi yang <b>sama panjang</b> (contoh: sapu tangan, keramik).',
+                                    '<b>Persegi Panjang:</b> punya 4 sisi dengan 2 sisi panjang dan 2 sisi pendek (contoh: buku tulis, pintu).'
+                                ],
+                                example: 'Contoh: Papan tulis kelas berbentuk <b>Persegi Panjang</b>!'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Lingkaran', desc: 'Bulat, tidak punya sudut/pojok (bola, roda, koin).' },
+                            { term: 'Segitiga', desc: 'Punya 3 sisi dan 3 sudut.' },
+                            { term: 'Persegi vs Persegi Panjang', desc: 'Persegi = 4 sisi sama panjang | Persegi panjang = 2 sisi panjang & 2 pendek.' }
+                        ],
+                        practice: [
+                            {
+                                q: 'Bangun datar apakah yang memiliki 3 sisi dan 3 sudut?',
+                                options: ['Lingkaran', 'Segitiga', 'Persegi', 'Persegi Panjang'],
+                                answer: 1,
+                                hint: 'Namanya sesuai jumlah sisinya yaitu "tiga"...'
+                            },
+                            {
+                                q: 'Benda manakah yang berbentuk LINGKARAN?',
+                                options: ['Buku tulis', 'Uang koin', 'Pintu kelas', 'Amplop surat'],
+                                answer: 1,
+                                hint: 'Pilih benda yang bentuknya bulat tanpa sudut tajam!'
+                            },
+                            {
+                                q: 'Berapa jumlah sisi pada sebuah PERSEGI?',
+                                options: ['2 sisi', '3 sisi', '4 sisi', '5 sisi'],
+                                answer: 2,
+                                hint: 'Hitung garis tepi sebuah kotak persegi: atas, bawah, kiri, kanan!'
+                            },
+                            {
+                                q: 'Bentuk permukaan pintu kamar dan papan tulis adalah...',
+                                options: ['Segitiga', 'Lingkaran', 'Persegi panjang', 'Bintang'],
+                                answer: 2,
+                                hint: 'Punya 4 sisi, tetapi sisi kanan-kiri berbeda panjang dengan atas-bawah.'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Bangun datar yang TIDAK memiliki sudut adalah...', options: ['Segitiga', 'Persegi', 'Lingkaran', 'Persegi panjang'], answer: 2 },
+                            { q: 'Potongan kue pizza yang runcing menyerupai bentuk...', options: ['Lingkaran', 'Segitiga', 'Persegi', 'Tabung'], answer: 1 },
+                            { q: 'Persegi memiliki 4 sisi yang...', options: ['berbeda panjang', 'sama panjang', 'melengkung', 'putus-putus'], answer: 1 },
+                            { q: 'Jumlah sudut pada segitiga adalah...', options: ['2 sudut', '3 sudut', '4 sudut', '0 sudut'], answer: 1 },
+                            { q: 'Buku gambar dan televisi berbentuk...', options: ['Lingkaran', 'Segitiga', 'Persegi panjang', 'Bola'], answer: 2 }
+                        ]
+                    },
+
+                    // LEVEL 6
+                    {
+                        id: 6,
+                        title: 'Nilai Tempat (Puluhan & Satuan)',
+                        shortDesc: 'Memahami angka puluhan dan satuan pada bilangan 10 sampai 99.',
+                        concepts: [
+                            {
+                                icon: '🏠',
+                                title: 'Rumah Puluhan dan Satuan',
+                                points: [
+                                    'Angka yang di <b>kiri</b> adalah <b>Puluhan</b> (bernilai 10-an).',
+                                    'Angka yang di <b>kanan</b> adalah <b>Satuan</b> (bernilai 1-an).'
+                                ],
+                                example: 'Contoh: <b>24</b> = <b>2 puluhan</b> (20) + <b>4 satuan</b> (4).'
+                            },
+                            {
+                                icon: '✨',
+                                title: 'Membaca & Menulis Angka',
+                                points: [
+                                    '3 puluhan + 5 satuan ditulis <b>35</b> (tiga puluh lima).',
+                                    '5 puluhan + 0 satuan ditulis <b>50</b> (lima puluh).'
+                                ],
+                                example: 'Contoh: Pada angka <b>47</b>, angka 4 bernilai <b>40</b> dan angka 7 bernilai <b>7</b>.'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Puluhan (Kiri)', desc: 'Contoh pada 36: angka 3 adalah puluhan (nilainya 30).' },
+                            { term: 'Satuan (Kanan)', desc: 'Contoh pada 36: angka 6 adalah satuan (nilainya 6).' },
+                            { term: 'Bentuk Panjang', desc: '52 = 50 + 2 | 78 = 70 + 8' }
+                        ],
+                        practice: [
+                            {
+                                q: 'Pada angka 34, angka manakah yang menempati nilai SATUAN?',
+                                options: ['3', '4', '30', '34'],
+                                answer: 1,
+                                hint: 'Angka satuan selalu berada di sebelah paling kanan!'
+                            },
+                            {
+                                q: '2 puluhan + 7 satuan = ...',
+                                options: ['72', '27', '9', '207'],
+                                answer: 1,
+                                hint: 'Tulis angka puluhan di kiri (2) dan satuan di kanan (7)!'
+                            },
+                            {
+                                q: 'Berapakah nilai angka 5 pada bilangan 58?',
+                                options: ['5', '50', '8', '80'],
+                                answer: 1,
+                                hint: 'Angka 5 ada di sebelah kiri (puluhan), jadi nilainya 50!'
+                            },
+                            {
+                                q: 'Bentuk panjang dari bilangan 63 adalah...',
+                                options: ['6 + 3', '60 + 3', '30 + 6', '60 + 30'],
+                                answer: 1,
+                                hint: '6 adalah puluhan (60) dan 3 adalah satuan (3).'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Angka 4 pada bilangan 49 menempati nilai...', options: ['satuan', 'puluhan', 'ratusan', 'nol'], answer: 1 },
+                            { q: '5 puluhan + 6 satuan ditulis...', options: ['65', '56', '11', '506'], answer: 1 },
+                            { q: 'Nilai angka 9 pada bilangan 29 adalah...', options: ['90', '9', '20', '2'], answer: 1 },
+                            { q: '70 + 4 = ...', options: ['47', '74', '704', '11'], answer: 1 },
+                            { q: 'Bilangan yang terdiri dari 8 puluhan dan 0 satuan adalah...', options: ['8', '80', '88', '18'], answer: 1 }
+                        ]
+                    },
+
+                    // LEVEL 7
+                    {
+                        id: 7,
+                        title: 'Pembagian Dasar (Bagi Rata)',
+                        shortDesc: 'Belajar membagi benda sama banyak secara adil.',
+                        concepts: [
+                            {
+                                icon: '➗',
+                                title: 'Arti Pembagian (÷)',
+                                points: [
+                                    'Pembagian artinya <b>membagi benda sama banyak</b> atau <b>mengurangi berulang sampai habis (0)</b>.',
+                                    'Simbolnya adalah tanda <b>bagi (÷ atau :)</b>.'
+                                ],
+                                example: 'Contoh: 6 permen dibagi ke 2 anak → <b>6 ÷ 2 = 3 permen</b> per anak.'
+                            },
+                            {
+                                icon: '🔁',
+                                title: 'Pengurangan Berulang',
+                                points: [
+                                    'Untuk menghitung <b>8 ÷ 2</b>, kurangi 8 dengan angka 2 terus sampai 0.',
+                                    '8 − 2 − 2 − 2 − 2 = 0 (ada 4 kali pengurangan) → jadi <b>8 ÷ 2 = 4</b>.'
+                                ],
+                                example: 'Contoh: 6 ÷ 3 → 6 − 3 − 3 = 0 (2 kali) → <b>6 ÷ 3 = 2</b>.'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Pembagian 2', desc: '4÷2=2 | 6÷2=3 | 8÷2=4 | 10÷2=5' },
+                            { term: 'Bagi dengan 1', desc: 'Angka berapa pun dibagi 1 hasilnya angka itu sendiri (5 ÷ 1 = 5).' },
+                            { term: 'Bagi dengan Diri Sendiri', desc: 'Angka dibagi angka yang sama hasilnya pasti 1 (4 ÷ 4 = 1).' }
+                        ],
+                        practice: [
+                            {
+                                q: 'Ada 6 kue dibagi rata ke 2 piring. Berapa kue di setiap piring? (6 ÷ 2)',
+                                options: ['2 kue', '3 kue', '4 kue', '8 kue'],
+                                answer: 1,
+                                hint: 'Hitung berapa kali 2 bisa dijumlah agar jadi 6: 2 + 2 + 2 = 6 (3 kali)!'
+                            },
+                            {
+                                q: 'Berapakah hasil dari 8 ÷ 2?',
+                                options: ['2', '4', '6', '10'],
+                                answer: 1,
+                                hint: 'Kurangi 8 dengan 2 sampai habis: 8 − 2 = 6, 6 − 2 = 4, 4 − 2 = 2, 2 − 2 = 0.'
+                            },
+                            {
+                                q: '10 permen dibagikan sama banyak kepada 5 teman. Setiap teman dapat berapa?',
+                                options: ['2 permen', '3 permen', '5 permen', '4 permen'],
+                                answer: 0,
+                                hint: 'Hitung 10 ÷ 5! 5 + 5 = 10 (ada 2 kali).'
+                            },
+                            {
+                                q: 'Berapakah hasil dari 9 ÷ 3?',
+                                options: ['2', '3', '4', '6'],
+                                answer: 1,
+                                hint: '3 + 3 + 3 = 9. Ada berapa angka 3 di situ?'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Hasil dari 4 ÷ 2 adalah...', options: ['1', '2', '3', '4'], answer: 1 },
+                            { q: 'Hasil dari 12 ÷ 2 adalah...', options: ['4', '5', '6', '8'], answer: 2 },
+                            { q: 'Hasil dari 10 ÷ 2 adalah...', options: ['4', '5', '6', '8'], answer: 1 },
+                            { q: 'Hasil dari 7 ÷ 1 adalah...', options: ['1', '7', '0', '8'], answer: 1 },
+                            { q: 'Hasil dari 5 ÷ 5 adalah...', options: ['0', '1', '5', '10'], answer: 1 }
+                        ]
+                    },
+
+                    // LEVEL 8
+                    {
+                        id: 8,
+                        title: 'Mengenal Waktu & Jam',
+                        shortDesc: 'Membaca jam dinding tepat dan mengenal nama-nama hari.',
+                        concepts: [
+                            {
+                                icon: '⏰',
+                                title: 'Jarum Pendek & Jarum Panjang',
+                                points: [
+                                    '<b>Jarum pendek</b> menunjukkan <b>jam</b>.',
+                                    '<b>Jarum panjang</b> menunjukkan <b>menit</b>.',
+                                    'Jika jarum panjang menunjuk angka <b>12</b>, artinya <b>jam tepat</b> (contoh: 07.00).'
+                                ],
+                                example: 'Contoh: Jarum pendek di <b>8</b>, jarum panjang di <b>12</b> → <b>Pukul 08.00</b>.'
+                            },
+                            {
+                                icon: '📅',
+                                title: 'Nama-nama Hari (7 Hari)',
+                                points: [
+                                    'Urutan hari: <b>Senin, Selasa, Rabu, Kamis, Jumat, Sabtu, Minggu</b>.',
+                                    '1 minggu = <b>7 hari</b>.'
+                                ],
+                                example: 'Contoh: Besok sesudah hari Rabu adalah hari <b>Kamis</b>.'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Jam Tepat', desc: 'Jarum panjang di angka 12. Jarum pendek menunjuk jamnya.' },
+                            { term: '1 Minggu', desc: 'Terdiri dari 7 hari (Senin sampai Minggu).' },
+                            { term: 'Setengah Jam', desc: 'Jika jarum panjang di angka 6, artinya lewat 30 menit (setengah).' }
+                        ],
+                        practice: [
+                            {
+                                q: 'Jarum pendek menunjuk angka 9, jarum panjang menunjuk angka 12. Pukul berapakah itu?',
+                                options: ['Pukul 12.00', 'Pukul 09.00', 'Pukul 09.30', 'Pukul 08.00'],
+                                answer: 1,
+                                hint: 'Lihat jarum pendek! Itu yang menunjukkan angkanya.'
+                            },
+                            {
+                                q: 'Hari apakah yang datang TEPAT SESUDAH hari Senin?',
+                                options: ['Minggu', 'Selasa', 'Rabu', 'Kamis'],
+                                answer: 1,
+                                hint: 'Sebutkan urutan hari: Senin, ..., Rabu, Kamis!'
+                            },
+                            {
+                                q: 'Dalam 1 minggu terdapat berapa hari?',
+                                options: ['5 hari', '6 hari', '7 hari', '10 hari'],
+                                answer: 2,
+                                hint: 'Hitung jarimu: Senin(1), Selasa(2), Rabu(3), Kamis(4), Jumat(5), Sabtu(6), Minggu(7).'
+                            },
+                            {
+                                q: 'Jika hari ini hari Sabtu, maka besok adalah hari...',
+                                options: ['Jumat', 'Minggu', 'Senin', 'Kamis'],
+                                answer: 1,
+                                hint: 'Hari libur sesudah Sabtu adalah hari...'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Jarum pendek di angka 7, jarum panjang di angka 12 dibaca pukul...', options: ['07.00', '12.00', '07.30', '06.00'], answer: 0 },
+                            { q: 'Hari sebelum hari Jumat adalah hari...', options: ['Rabu', 'Kamis', 'Sabtu', 'Minggu'], answer: 1 },
+                            { q: 'Pukul 06.00 pagi biasanya kita...', options: ['tidur malam', 'bangun pagi & bersiap sekolah', 'makan malam', 'main sore'], answer: 1 },
+                            { q: 'Jarum yang menunjukkan menit pada jam adalah...', options: ['jarum pendek', 'jarum panjang', 'angka jam', 'bingkai jam'], answer: 1 },
+                            { q: 'Jika hari ini Selasa, maka kemarin adalah hari...', options: ['Senin', 'Rabu', 'Kamis', 'Minggu'], answer: 0 }
+                        ]
+                    },
+
+                    // LEVEL 9
+                    {
+                        id: 9,
+                        title: 'Mengenal Uang Rupiah',
+                        shortDesc: 'Uang koin & kertas Rp100 sampai Rp10.000 serta belanja sederhana.',
+                        concepts: [
+                            {
+                                icon: '🪙',
+                                title: 'Jenis Uang Rupiah',
+                                points: [
+                                    'Uang <b>logam (koin)</b>: Rp100, Rp200, Rp500, Rp1.000.',
+                                    'Uang <b>kertas</b>: Rp1.000, Rp2.000, Rp5.000, Rp10.000.'
+                                ],
+                                example: 'Contoh: 2 keping uang Rp500 = <b>Rp1.000</b>!'
+                            },
+                            {
+                                icon: '🛍️',
+                                title: 'Menghitung Total Belanja',
+                                points: [
+                                    'Jika membeli 2 barang, <b>jumlahkan</b> harga keduanya.',
+                                    '<b>Uang kembalian</b> = Uang yang dibayar − Harga barang.'
+                                ],
+                                example: 'Contoh: Beli permen Rp1.000 dan roti Rp2.000 → Total = <b>Rp3.000</b>.'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Penulisan Rupiah', desc: 'Ditulis Rp di depan angka. Contoh: Rp2.000 (dua ribu rupiah).' },
+                            { term: 'Setara Rp1.000', desc: '2 keping Rp500 = Rp1.000 | 5 keping Rp200 = Rp1.000' },
+                            { term: 'Kembalian', desc: 'Uang bayar dikurangi harga belanja.' }
+                        ],
+                        practice: [
+                            {
+                                q: '2 keping uang logam Rp500 nilainya sama dengan...',
+                                options: ['Rp500', 'Rp1.000', 'Rp2.000', 'Rp1.500'],
+                                answer: 1,
+                                hint: 'Hitung 500 + 500 = ...'
+                            },
+                            {
+                                q: 'Rara membeli pensil Rp2.000 dan penghapus Rp1.000. Berapa yang harus dibayar?',
+                                options: ['Rp2.000', 'Rp3.000', 'Rp4.000', 'Rp1.000'],
+                                answer: 1,
+                                hint: 'Jumlahkan Rp2.000 + Rp1.000!'
+                            },
+                            {
+                                q: 'Manakah nilai uang yang PALING BESAR di bawah ini?',
+                                options: ['Rp500', 'Rp1.000', 'Rp5.000', 'Rp2.000'],
+                                answer: 2,
+                                hint: 'Bandingkan angka depannya: 500, 1.000, 2.000, dan 5.000!'
+                            },
+                            {
+                                q: 'Harga kue Rp3.000. Kamu membayar dengan uang Rp5.000. Berapa kembalianmu?',
+                                options: ['Rp1.000', 'Rp2.000', 'Rp3.000', 'Rp8.000'],
+                                answer: 1,
+                                hint: 'Hitung 5.000 − 3.000 = ...'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Mata uang resmi negara Indonesia adalah...', options: ['Dolar', 'Rupiah', 'Ringgit', 'Yen'], answer: 1 },
+                            { q: 'Rp2.000 + Rp2.000 = ...', options: ['Rp3.000', 'Rp4.000', 'Rp5.000', 'Rp2.000'], answer: 1 },
+                            { q: 'Harga susu Rp4.000, bayar Rp5.000. Kembaliannya adalah...', options: ['Rp1.000', 'Rp2.000', 'Rp3.000', 'Rp9.000'], answer: 0 },
+                            { q: '2 lembar uang Rp5.000 nilainya sama dengan...', options: ['Rp5.000', 'Rp8.000', 'Rp10.000', 'Rp15.000'], answer: 2 },
+                            { q: 'Urutan uang dari yang terkecil adalah...', options: ['Rp500, Rp1.000, Rp2.000', 'Rp2.000, Rp1.000, Rp500', 'Rp1.000, Rp500, Rp2.000', 'Rp500, Rp2.000, Rp1.000'], answer: 0 }
+                        ]
+                    },
+
+                    // LEVEL 10
+                    {
+                        id: 10,
+                        title: 'Pengukuran Panjang & Berat',
+                        shortDesc: 'Membandingkan panjang/pendek (cm/m) dan berat/ringan (kg/gram).',
+                        concepts: [
+                            {
+                                icon: '📏',
+                                title: 'Panjang dan Pendek (cm & m)',
+                                points: [
+                                    'Alat ukur panjang: <b>penggaris</b> (satuan <b>cm</b>) dan <b>meteran</b> (satuan <b>m</b>).',
+                                    '<b>1 meter (m) = 100 sentimeter (cm)</b>.'
+                                ],
+                                example: 'Contoh: Panjang pensil diukur dengan penggaris (<b>cm</b>).'
+                            },
+                            {
+                                icon: '⚖️',
+                                title: 'Berat dan Ringan (kg & gram)',
+                                points: [
+                                    'Alat ukur berat: <b>timbangan</b>.',
+                                    '<b>1 kilogram (kg) = 1.000 gram</b>.'
+                                ],
+                                example: 'Contoh: Semangka lebih <b>berat</b> daripada buah stroberi.'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Alat Ukur Panjang', desc: 'Penggaris (cm) untuk pensil/buku | Meteran (m) untuk tinggi pintu/kamar.' },
+                            { term: 'Alat Ukur Berat', desc: 'Timbangan (satuan kg untuk benda berat, gram untuk benda ringan).' },
+                            { term: 'Satuan Penting', desc: '1 m = 100 cm | 1 kg = 1.000 gram' }
+                        ],
+                        practice: [
+                            {
+                                q: 'Alat yang paling tepat untuk mengukur panjang pensil adalah...',
+                                options: ['Timbangan', 'Penggaris', 'Jam dinding', 'Termometer'],
+                                answer: 1,
+                                hint: 'Alat yang punya garis angka cm di kotak pensilmu!'
+                            },
+                            {
+                                q: 'Manakah benda yang PALING BERAT?',
+                                options: ['Kapas', 'Buku tulis', 'Gajah', 'Bulu ayam'],
+                                answer: 2,
+                                hint: 'Pilih hewan atau benda yang ukurannya paling besar!'
+                            },
+                            {
+                                q: '1 meter (m) sama dengan berapa sentimeter (cm)?',
+                                options: ['10 cm', '50 cm', '100 cm', '1.000 cm'],
+                                answer: 2,
+                                hint: 'Ingat! 1 m = 100 cm.'
+                            },
+                            {
+                                q: 'Alat untuk menimbang berat badan kita adalah...',
+                                options: ['Penggaris', 'Timbangan badan', 'Meteran kain', 'Jam tangan'],
+                                answer: 1,
+                                hint: 'Alat yang kita injak untuk tahu berapa kg berat kita!'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Pensil panjangnya 15 cm, penghapus panjangnya 4 cm. Yang lebih panjang adalah...', options: ['Penghapus', 'Pensil', 'Sama panjang', 'Tidak tahu'], answer: 1 },
+                            { q: 'Satuan berat untuk membeli 2 ... beras di warung adalah...', options: ['cm', 'kg', 'meter', 'jam'], answer: 1 },
+                            { q: 'Bulu burung lebih _____ daripada batu bata.', options: ['berat', 'ringan', 'panjang', 'tinggi'], answer: 1 },
+                            { q: '1 kg sama dengan _____ gram.', options: ['100', '500', '1.000', '10'], answer: 2 },
+                            { q: 'Pita Rara 20 cm, pita Siti 15 cm. Selisih panjang pita mereka adalah...', options: ['5 cm', '10 cm', '35 cm', '15 cm'], answer: 0 }
+                        ]
+                    }
+                ]
+            },
+
+            english: {
+                id: 'english',
+                title: 'Bahasa Inggris Ceria',
+                subtitle: '10 Level: Greetings, Colors, Animals, Family, Fruits, Body & Verbs',
+                mascotName: 'Cici si Kucing Pintar',
+                mascotEmoji: '🐱',
+                theme: 'eng',
+                levels: [
+                    // LEVEL 1
+                    {
+                        id: 1,
+                        title: 'Greetings & Introduction',
+                        shortDesc: 'Menyapa teman (Good morning, Hello) dan mengenalkan nama.',
+                        concepts: [
+                            {
+                                icon: '👋',
+                                title: 'Sapaan Sehari-hari (Greetings)',
+                                points: [
+                                    '<b>Good morning</b> = Selamat pagi | <b>Good afternoon</b> = Selamat siang/sore.',
+                                    '<b>Good evening</b> = Selamat malam | <b>Good night</b> = Selamat tidur.',
+                                    '<b>Hello / Hi</b> = Halo | <b>Goodbye / Bye</b> = Sampai jumpa.'
+                                ],
+                                example: 'Contoh: Saat bangun pagi, ucapkan <b>"Good morning, Mom!"</b>'
+                            },
+                            {
+                                icon: '🙋',
+                                title: 'Berkenalan & Terima Kasih',
+                                points: [
+                                    '<b>My name is ...</b> = Nama saya adalah ...',
+                                    '<b>How are you?</b> = Apa kabar? → Jawab: <b>I am fine, thank you!</b>',
+                                    '<b>Thank you</b> = Terima kasih | <b>Sorry</b> = Maaf.'
+                                ],
+                                example: 'Contoh: "<b>My name is Rara</b>. Nice to meet you!"'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Good morning', desc: 'Selamat pagi' },
+                            { term: 'Thank you', desc: 'Terima kasih (Dijawab: You are welcome)' },
+                            { term: 'How are you?', desc: 'Apa kabar? (Dijawab: I am fine)' }
+                        ],
+                        practice: [
+                            {
+                                q: 'Apa arti dari "Good morning"?',
+                                options: ['Selamat pagi', 'Selamat siang', 'Selamat malam', 'Sampai jumpa'],
+                                answer: 0,
+                                hint: '"Morning" artinya pagi hari saat matahari terbit!'
+                            },
+                            {
+                                q: 'Jika temanmu bertanya "How are you?", jawaban yang tepat adalah...',
+                                options: ['Good night', 'I am fine, thank you', 'My name is Budi', 'Goodbye'],
+                                answer: 1,
+                                hint: '"How are you?" artinya Apa kabar? Jawablah "Saya baik, terima kasih".'
+                            },
+                            {
+                                q: 'Bahasa Inggris dari "Terima kasih" adalah...',
+                                options: ['Sorry', 'Hello', 'Thank you', 'Please'],
+                                answer: 2,
+                                hint: 'Kita mengucapkannya saat diberi hadiah oleh Ibu atau teman!'
+                            },
+                            {
+                                q: 'Kalimat untuk mengenalkan namamu dalam bahasa Inggris adalah...',
+                                options: ['Good morning', 'My name is Rara', 'Thank you', 'I am fine'],
+                                answer: 1,
+                                hint: 'Cari kalimat yang ada kata "name" (nama)!'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Saat akan pergi tidur malam hari, kita mengucapkan...', options: ['Good morning', 'Good afternoon', 'Good night', 'Hello'], answer: 2 },
+                            { q: 'Arti dari kata "Goodbye" adalah...', options: ['Halo', 'Sampai jumpa', 'Maaf', 'Terima kasih'], answer: 1 },
+                            { q: 'Bahasa Inggris dari "Selamat siang" adalah...', options: ['Good morning', 'Good afternoon', 'Good night', 'Hello'], answer: 1 },
+                            { q: 'Saat melakukan kesalahan, kita mengucapkan...', options: ['Thank you', 'Sorry', 'Hello', 'Bye'], answer: 1 },
+                            { q: '"My name is Siti" artinya...', options: ['Rumah saya Siti', 'Nama saya Siti', 'Umur saya Siti', 'Hobi saya Siti'], answer: 1 }
+                        ]
+                    },
+
+                    // LEVEL 2
+                    {
+                        id: 2,
+                        title: 'Colors & Numbers (1-10)',
+                        shortDesc: 'Mengenal warna-warna ceria dan angka 1 sampai 10.',
+                        concepts: [
+                            {
+                                icon: '🎨',
+                                title: 'Colors (Warna-warna Ceria)',
+                                points: [
+                                    '<b>Pink</b> = Merah muda | <b>Red</b> = Merah | <b>Yellow</b> = Kuning.',
+                                    '<b>Blue</b> = Biru | <b>Green</b> = Hijau | <b>Purple</b> = Ungu | <b>White</b> = Putih.'
+                                ],
+                                example: 'Contoh: A <b>pink</b> flower = Bunga berwarna <b>merah muda</b>!'
+                            },
+                            {
+                                icon: '🔢',
+                                title: 'Numbers 1 to 10 (Angka)',
+                                points: [
+                                    '1=<b>One</b>, 2=<b>Two</b>, 3=<b>Three</b>, 4=<b>Four</b>, 5=<b>Five</b>.',
+                                    '6=<b>Six</b>, 7=<b>Seven</b>, 8=<b>Eight</b>, 9=<b>Nine</b>, 10=<b>Ten</b>.'
+                                ],
+                                example: 'Contoh: Three red apples = <b>3 apel merah</b>.'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Warna Favorit', desc: 'Pink (Merah muda) | Purple (Ungu) | Yellow (Kuning) | Blue (Biru)' },
+                            { term: 'Angka 1 - 5', desc: 'One (1), Two (2), Three (3), Four (4), Five (5)' },
+                            { term: 'Angka 6 - 10', desc: 'Six (6), Seven (7), Eight (8), Nine (9), Ten (10)' }
+                        ],
+                        practice: [
+                            {
+                                q: 'What color is a strawberry? (Merah) 🍓',
+                                options: ['Blue', 'Red', 'Yellow', 'Green'],
+                                answer: 1,
+                                hint: 'Buah stroberi berwarna merah! Bahasa Inggris merah adalah "Red".'
+                            },
+                            {
+                                q: 'Apa arti dari kata "Pink"?',
+                                options: ['Biru', 'Merah muda', 'Hijau', 'Kuning'],
+                                answer: 1,
+                                hint: 'Ini adalah warna tema aplikasi kita hari ini! 💖'
+                            },
+                            {
+                                q: 'Bahasa Inggris dari angka 5 adalah...',
+                                options: ['Four', 'Five', 'Six', 'Seven'],
+                                answer: 1,
+                                hint: 'Hitung dalam bahasa Inggris: One, two, three, four, ...'
+                            },
+                            {
+                                q: 'What number is "Eight"?',
+                                options: ['6', '7', '8', '9'],
+                                answer: 2,
+                                hint: 'Six (6), Seven (7), Eight (...)'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Warna daun dan rumput (Hijau) dalam bahasa Inggris adalah...', options: ['Blue', 'Green', 'Red', 'Pink'], answer: 1 },
+                            { q: 'What color is a banana? (Kuning) 🍌', options: ['Yellow', 'Purple', 'White', 'Black'], answer: 0 },
+                            { q: 'Bahasa Inggris dari angka 10 adalah...', options: ['Nine', 'Ten', 'Eight', 'Seven'], answer: 1 },
+                            { q: '"Two blue balls" artinya...', options: ['Dua bola merah', 'Dua bola biru', 'Tiga bola biru', 'Satu bola kuning'], answer: 1 },
+                            { q: 'Angka sesudah "Three" adalah...', options: ['Two', 'Four', 'Five', 'Six'], answer: 1 }
+                        ]
+                    },
+
+                    // LEVEL 3
+                    {
+                        id: 3,
+                        title: 'Cute Animals (Hewan Lucu)',
+                        shortDesc: 'Mengenal nama hewan peliharaan dan hewan di kebun binatang.',
+                        concepts: [
+                            {
+                                icon: '🐱',
+                                title: 'Pets (Hewan Peliharaan)',
+                                points: [
+                                    '<b>Cat</b> = Kucing | <b>Dog</b> = Anjing | <b>Rabbit</b> = Kelinci.',
+                                    '<b>Bird</b> = Burung | <b>Fish</b> = Ikan | <b>Butterfly</b> = Kupu-kupu.'
+                                ],
+                                example: 'Contoh: I love my cute <b>cat</b> = Aku sayang kucing lucuku.'
+                            },
+                            {
+                                icon: '🐘',
+                                title: 'Zoo Animals (Hewan Kebun Binatang)',
+                                points: [
+                                    '<b>Elephant</b> = Gajah | <b>Lion</b> = Singa | <b>Monkey</b> = Monyet.',
+                                    '<b>Giraffe</b> = Jerapah | <b>Duck</b> = Bebek.'
+                                ],
+                                example: 'Contoh: An <b>elephant</b> is very big!'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Cat & Rabbit', desc: 'Cat = Kucing | Rabbit = Kelinci' },
+                            { term: 'Fish & Bird', desc: 'Fish = Ikan | Bird = Burung' },
+                            { term: 'Elephant & Lion', desc: 'Elephant = Gajah | Lion = Singa' }
+                        ],
+                        practice: [
+                            {
+                                q: 'What animal is this? 🐰',
+                                options: ['Cat', 'Rabbit', 'Dog', 'Fish'],
+                                answer: 1,
+                                hint: 'Hewan lucu bertelinga panjang yang suka makan wortel!'
+                            },
+                            {
+                                q: 'Apa arti dari kata "Fish"?',
+                                options: ['Burung', 'Ikan', 'Kucing', 'Bebek'],
+                                answer: 1,
+                                hint: 'Hewan ini pandai berenang di dalam air!'
+                            },
+                            {
+                                q: 'Bahasa Inggris dari "Gajah" adalah...',
+                                options: ['Monkey', 'Elephant', 'Lion', 'Bird'],
+                                answer: 1,
+                                hint: 'Hewan bertubuh sangat besar dengan belalai panjang!'
+                            },
+                            {
+                                q: 'What animal says "Meow"? 🐱',
+                                options: ['Dog', 'Duck', 'Cat', 'Bird'],
+                                answer: 2,
+                                hint: 'Maskot Bahasa Inggris kita adalah seekor hewan ini!'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Bahasa Inggris dari "Kupu-kupu" adalah...', options: ['Bird', 'Butterfly', 'Fish', 'Rabbit'], answer: 1 },
+                            { q: 'Hewan "Monkey" artinya...', options: ['Singa', 'Monyet', 'Gajah', 'Jerapah'], answer: 1 },
+                            { q: 'What animal can fly in the sky? (terbang di langit)', options: ['Fish', 'Bird', 'Cat', 'Dog'], answer: 1 },
+                            { q: 'Arti dari "Duck" adalah...', options: ['Ayam', 'Bebek', 'Kelinci', 'Kambing'], answer: 1 },
+                            { q: '"Lion" adalah bahasa Inggris dari...', options: ['Kelinci', 'Singa', 'Ikan', 'Anjing'], answer: 1 }
+                        ]
+                    },
+
+                    // LEVEL 4
+                    {
+                        id: 4,
+                        title: 'My Lovely Family',
+                        shortDesc: 'Mengenal anggota keluarga tersayang dalam bahasa Inggris.',
+                        concepts: [
+                            {
+                                icon: '👨‍👩‍👧‍👦',
+                                title: 'Orang Tua & Saudara',
+                                points: [
+                                    '<b>Father / Dad</b> = Ayah | <b>Mother / Mom</b> = Ibu.',
+                                    '<b>Brother</b> = Saudara laki-laki (kakak/adik cowok).',
+                                    '<b>Sister</b> = Saudara perempuan (kakak/adik cewek).'
+                                ],
+                                example: 'Contoh: I love my <b>Mother</b> and <b>Father</b>.'
+                            },
+                            {
+                                icon: '👴',
+                                title: 'Kakek & Nenek',
+                                points: [
+                                    '<b>Grandfather / Grandpa</b> = Kakek.',
+                                    '<b>Grandmother / Grandma</b> = Nenek.'
+                                ],
+                                example: 'Contoh: My <b>grandmother</b> makes yummy cakes!'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Father & Mother', desc: 'Father = Ayah | Mother = Ibu' },
+                            { term: 'Brother & Sister', desc: 'Brother = Saudara Laki-laki | Sister = Saudara Perempuan' },
+                            { term: 'Grandpa & Grandma', desc: 'Grandpa = Kakek | Grandma = Nenek' }
+                        ],
+                        practice: [
+                            {
+                                q: 'Bahasa Inggris dari "Ibu" adalah...',
+                                options: ['Father', 'Mother', 'Sister', 'Grandma'],
+                                answer: 1,
+                                hint: 'Kita sering memanggilnya "Mom" atau "Mother".'
+                            },
+                            {
+                                q: 'Apa arti dari kata "Sister"?',
+                                options: ['Ayah', 'Ibu', 'Saudara perempuan', 'Kakek'],
+                                answer: 2,
+                                hint: 'Kakak perempuan atau adik perempuan dalam bahasa Inggris disebut Sister!'
+                            },
+                            {
+                                q: 'My father\'s father is my... (Ayah dari ayahku)',
+                                options: ['Brother', 'Grandfather', 'Mother', 'Sister'],
+                                answer: 1,
+                                hint: 'Itu adalah sebutan untuk Kakek!'
+                            },
+                            {
+                                q: 'Apa bahasa Inggris dari "Saudara laki-laki"?',
+                                options: ['Sister', 'Brother', 'Mother', 'Grandma'],
+                                answer: 1,
+                                hint: 'Lawan kata dari "Sister"!'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Arti dari "Father" adalah...', options: ['Ibu', 'Ayah', 'Kakek', 'Nenek'], answer: 1 },
+                            { q: 'Bahasa Inggris dari "Nenek" adalah...', options: ['Grandfather', 'Grandmother', 'Sister', 'Mother'], answer: 1 },
+                            { q: '"I love my family" artinya...', options: ['Aku suka main', 'Aku sayang keluargaku', 'Aku punya rumah', 'Aku suka kucing'], answer: 1 },
+                            { q: 'Panggilan sayang untuk Ayah adalah...', options: ['Mom', 'Dad', 'Grandma', 'Sis'], answer: 1 },
+                            { q: 'My _____ cooks delicious food in the kitchen (Ibuku).', options: ['Father', 'Mother', 'Brother', 'Grandpa'], answer: 1 }
+                        ]
+                    },
+
+                    // LEVEL 5
+                    {
+                        id: 5,
+                        title: 'Simple Sentences: This is a...',
+                        shortDesc: 'Membuat kalimat pendek untuk menunjuk benda di kelas.',
+                        concepts: [
+                            {
+                                icon: '✏️',
+                                title: 'Benda di Dalam Kelas (Classroom)',
+                                points: [
+                                    '<b>Book</b> = Buku | <b>Pencil</b> = Pensil | <b>Bag</b> = Tas.',
+                                    '<b>Eraser</b> = Penghapus | <b>Ruler</b> = Penggaris | <b>Table</b> = Meja.'
+                                ],
+                                example: 'Contoh: My pink <b>bag</b> = Tasku yang berwarna pink.'
+                            },
+                            {
+                                icon: '👉',
+                                title: 'Menggunakan "This is a..."',
+                                points: [
+                                    '<b>This is a ...</b> artinya "Ini adalah sebuah ..." (untuk 1 benda dekat).',
+                                    'Gunakan <b>an</b> jika huruf depan bendanya vokal (a, i, u, e, o), contoh: <b>an eraser</b>, <b>an apple</b>.'
+                                ],
+                                example: 'Contoh: <b>This is a book</b>. | <b>This is an apple</b>.'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'This is a...', desc: 'Ini adalah sebuah... (This is a pencil / This is a book)' },
+                            { term: 'a vs an', desc: 'a + konsonan (a bag, a book) | an + vokal a,i,u,e,o (an apple, an eraser)' },
+                            { term: 'Benda Kelas', desc: 'Book (buku), Pencil (pensil), Bag (tas), Ruler (penggaris)' }
+                        ],
+                        practice: [
+                            {
+                                q: 'Complete the sentence: This is a _____. ✏️',
+                                options: ['book', 'pencil', 'bag', 'ruler'],
+                                answer: 1,
+                                hint: 'Lihat gambarnya! Benda ini dipakai untuk menulis.'
+                            },
+                            {
+                                q: 'Apa arti dari kalimat "This is a book"?',
+                                options: ['Ini adalah sebuah tas', 'Ini adalah sebuah buku', 'Ini adalah sebuah pensil', 'Ini adalah sebuah penghapus'],
+                                answer: 1,
+                                hint: '"Book" artinya buku!'
+                            },
+                            {
+                                q: 'Choose "a" or "an": This is _____ apple. 🍎',
+                                options: ['a', 'an', 'is', 'the'],
+                                answer: 1,
+                                hint: 'Kata "apple" diawali huruf vokal "a". Jadi gunakan "an"!'
+                            },
+                            {
+                                q: 'Bahasa Inggris dari "Tas" adalah...',
+                                options: ['Table', 'Chair', 'Bag', 'Pen'],
+                                answer: 2,
+                                hint: 'Benda yang kita gendong di punggung saat pergi ke sekolah!'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'This is _____ eraser. (Huruf depan vokal "e")', options: ['a', 'an', 'two', 'are'], answer: 1 },
+                            { q: 'Bahasa Inggris dari "Penggaris" adalah...', options: ['Pencil', 'Ruler', 'Book', 'Bag'], answer: 1 },
+                            { q: '"This is a pink bag" artinya...', options: ['Ini adalah tas merah', 'Ini adalah tas pink', 'Ini adalah buku pink', 'Ini adalah pensil pink'], answer: 1 },
+                            { q: 'What is this? 📖', options: ['A bag', 'A book', 'A pencil', 'A ruler'], answer: 1 },
+                            { q: 'This _____ a pencil.', options: ['am', 'is', 'are', 'a'], answer: 1 }
+                        ]
+                    },
+
+                    // LEVEL 6
+                    {
+                        id: 6,
+                        title: 'Delicious Fruits (Buah-buahan)',
+                        shortDesc: 'Mengenal nama buah segar dan kalimat "I like...".',
+                        concepts: [
+                            {
+                                icon: '🍎',
+                                title: 'Nama Buah Populer',
+                                points: [
+                                    '<b>Apple</b> = Apel | <b>Banana</b> = Pisang | <b>Orange</b> = Jeruk.',
+                                    '<b>Strawberry</b> = Stroberi | <b>Mango</b> = Mangga | <b>Watermelon</b> = Semangka.'
+                                ],
+                                example: 'Contoh: A sweet <b>mango</b> = Mangga yang manis.'
+                            },
+                            {
+                                icon: '😋',
+                                title: 'Mengucapkan Buah Kesukaan',
+                                points: [
+                                    '<b>I like ...</b> = Saya suka ...',
+                                    '<b>I don\'t like ...</b> = Saya tidak suka ...'
+                                ],
+                                example: 'Contoh: <b>I like</b> strawberry! 🍓'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Apple & Banana', desc: 'Apple = Apel | Banana = Pisang' },
+                            { term: 'Orange & Mango', desc: 'Orange = Jeruk | Mango = Mangga' },
+                            { term: 'I like...', desc: 'Saya suka... (Contoh: I like apple)' }
+                        ],
+                        practice: [
+                            {
+                                q: 'What fruit is this? 🍌',
+                                options: ['Apple', 'Banana', 'Orange', 'Mango'],
+                                answer: 1,
+                                hint: 'Buah berwarna kuning yang disukai monyet!'
+                            },
+                            {
+                                q: 'Bahasa Inggris dari "Semangka" adalah...',
+                                options: ['Strawberry', 'Watermelon', 'Orange', 'Banana'],
+                                answer: 1,
+                                hint: 'Buah besar berkulit hijau yang segar dan berair (water)!'
+                            },
+                            {
+                                q: 'Apa arti dari kalimat "I like orange"?',
+                                options: ['Saya suka apel', 'Saya suka jeruk', 'Saya tidak suka jeruk', 'Ini buah jeruk'],
+                                answer: 1,
+                                hint: '"I like" artinya saya suka, dan "orange" adalah jeruk!'
+                            },
+                            {
+                                q: 'What fruit is sweet and red? 🍓',
+                                options: ['Strawberry', 'Banana', 'Orange', 'Grape'],
+                                answer: 0,
+                                hint: 'Buah kecil berwarna merah dengan bintik-bintik!'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Bahasa Inggris dari "Mangga" adalah...', options: ['Mango', 'Apple', 'Banana', 'Orange'], answer: 0 },
+                            { q: 'Arti dari "Watermelon" adalah...', options: ['Jeruk', 'Pisang', 'Semangka', 'Apel'], answer: 2 },
+                            { q: 'I _____ sweet apples. (suka)', options: ['am', 'like', 'is', 'are'], answer: 1 },
+                            { q: 'What fruit is yellow? 🍌', options: ['Apple', 'Strawberry', 'Banana', 'Watermelon'], answer: 2 },
+                            { q: '"I don\'t like grapes" artinya...', options: ['Saya suka anggur', 'Saya tidak suka anggur', 'Saya makan anggur', 'Ini buah anggur'], answer: 1 }
+                        ]
+                    },
+
+                    // LEVEL 7
+                    {
+                        id: 7,
+                        title: 'My Body Parts (Anggota Tubuh)',
+                        shortDesc: 'Mengenal nama bagian tubuh kita (eyes, nose, hands, feet).',
+                        concepts: [
+                            {
+                                icon: '👀',
+                                title: 'Bagian Wajah (Face)',
+                                points: [
+                                    '<b>Eyes</b> = Mata | <b>Nose</b> = Hidung | <b>Mouth</b> = Mulut.',
+                                    '<b>Ears</b> = Telinga | <b>Hair</b> = Rambut.'
+                                ],
+                                example: 'Contoh: I have two <b>eyes</b> to see (melihat).'
+                            },
+                            {
+                                icon: '✋',
+                                title: 'Tangan dan Kaki',
+                                points: [
+                                    '<b>Hand</b> = Tangan | <b>Foot / Feet</b> = Kaki.',
+                                    '<b>Head</b> = Kepala | <b>Shoulder</b> = Bahu.'
+                                ],
+                                example: 'Contoh: Clap your <b>hands</b>! (Tepuk tanganmu!)'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Eyes & Ears', desc: 'Eyes = Mata (melihat) | Ears = Telinga (mendengar)' },
+                            { term: 'Nose & Mouth', desc: 'Nose = Hidung | Mouth = Mulut' },
+                            { term: 'Hands & Feet', desc: 'Hands = Tangan | Feet = Kaki' }
+                        ],
+                        practice: [
+                            {
+                                q: 'What body part do we use to SEE? (melihat) 👀',
+                                options: ['Ears', 'Eyes', 'Nose', 'Mouth'],
+                                answer: 1,
+                                hint: 'Kita punya dua buah di wajah untuk melihat!'
+                            },
+                            {
+                                q: 'Bahasa Inggris dari "Hidung" adalah...',
+                                options: ['Eye', 'Nose', 'Ear', 'Hand'],
+                                answer: 1,
+                                hint: 'Letaknya di tengah wajah untuk mencium bau!'
+                            },
+                            {
+                                q: 'Apa arti dari "Clap your hands"?',
+                                options: ['Angkat tanganmu', 'Tepuk tanganmu', 'Cuci tanganmu', 'Tutup matamu'],
+                                answer: 1,
+                                hint: '"Hands" artinya tangan, "clap" artinya tepuk!'
+                            },
+                            {
+                                q: 'We listen to music with our... (mendengar)',
+                                options: ['Eyes', 'Ears', 'Nose', 'Hands'],
+                                answer: 1,
+                                hint: 'Bagian tubuh di kanan dan kiri kepala untuk mendengar!'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Bahasa Inggris dari "Mulut" adalah...', options: ['Nose', 'Mouth', 'Ear', 'Eye'], answer: 1 },
+                            { q: 'Arti dari kata "Head" adalah...', options: ['Tangan', 'Kepala', 'Kaki', 'Hidung'], answer: 1 },
+                            { q: 'I have ten fingers on my two _____.', options: ['eyes', 'hands', 'ears', 'noses'], answer: 1 },
+                            { q: 'Arti dari "Hair" adalah...', options: ['Mata', 'Rambut', 'Telinga', 'Gigi'], answer: 1 },
+                            { q: 'Touch your nose! artinya...', options: ['Sentuh matamu!', 'Sentuh hidungmu!', 'Sentuh mulutmu!', 'Sentuh kepalamu!'], answer: 1 }
+                        ]
+                    },
+
+                    // LEVEL 8
+                    {
+                        id: 8,
+                        title: 'Food & Drinks (Makanan & Minuman)',
+                        shortDesc: 'Mengenal kosakata makanan dan minuman kesukaan anak.',
+                        concepts: [
+                            {
+                                icon: '🍚',
+                                title: 'Food (Makanan Lezat)',
+                                points: [
+                                    '<b>Rice</b> = Nasi | <b>Bread</b> = Roti | <b>Egg</b> = Telur.',
+                                    '<b>Chicken</b> = Ayam | <b>Cake</b> = Kue | <b>Noodle</b> = Mi.'
+                                ],
+                                example: 'Contoh: I eat <b>rice</b> and <b>chicken</b>.'
+                            },
+                            {
+                                icon: '🥛',
+                                title: 'Drinks (Minuman Segar)',
+                                points: [
+                                    '<b>Water</b> = Air putih | <b>Milk</b> = Susu.',
+                                    '<b>Juice</b> = Jus | <b>Tea</b> = Teh.'
+                                ],
+                                example: 'Contoh: I drink <b>milk</b> every morning.'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Rice & Bread', desc: 'Rice = Nasi | Bread = Roti' },
+                            { term: 'Milk & Water', desc: 'Milk = Susu | Water = Air putih' },
+                            { term: 'Eat vs Drink', desc: 'Eat = Makan | Drink = Minum' }
+                        ],
+                        practice: [
+                            {
+                                q: 'What drink is white and healthy for kids? 🥛',
+                                options: ['Tea', 'Milk', 'Rice', 'Bread'],
+                                answer: 1,
+                                hint: 'Minuman berwarna putih yang bikin tulang kuat!'
+                            },
+                            {
+                                q: 'Bahasa Inggris dari "Roti" adalah...',
+                                options: ['Rice', 'Bread', 'Egg', 'Cake'],
+                                answer: 1,
+                                hint: 'Makanan lembut dari tepung yang sering dimakan saat sarapan!'
+                            },
+                            {
+                                q: 'I am thirsty. I want to drink _____. (air putih)',
+                                options: ['cake', 'water', 'bread', 'egg'],
+                                answer: 1,
+                                hint: '"Thirsty" artinya haus, kita butuh minum air!'
+                            },
+                            {
+                                q: 'Apa arti dari kata "Chicken"?',
+                                options: ['Ikan', 'Telur', 'Ayam', 'Nasi'],
+                                answer: 2,
+                                hint: 'Ayam goreng disebut "fried chicken"!'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Bahasa Inggris dari "Nasi" adalah...', options: ['Bread', 'Rice', 'Milk', 'Juice'], answer: 1 },
+                            { q: 'Arti dari kata "Egg" adalah...', options: ['Kue', 'Telur', 'Susu', 'Teh'], answer: 1 },
+                            { q: 'I want to eat a sweet birthday _____. (kue)', options: ['water', 'cake', 'tea', 'milk'], answer: 1 },
+                            { q: 'Bahasa Inggris dari "Teh" adalah...', options: ['Milk', 'Juice', 'Tea', 'Water'], answer: 2 },
+                            { q: '"I eat noodle" artinya...', options: ['Saya minum susu', 'Saya makan mi', 'Saya makan nasi', 'Saya minum jus'], answer: 1 }
+                        ]
+                    },
+
+                    // LEVEL 9
+                    {
+                        id: 9,
+                        title: 'Things at Home (Benda di Rumah)',
+                        shortDesc: 'Mengenal bagian rumah dan benda di kamar tidur.',
+                        concepts: [
+                            {
+                                icon: '🛏️',
+                                title: 'Benda di Kamar Tidur (Bedroom)',
+                                points: [
+                                    '<b>Bed</b> = Tempat tidur | <b>Pillow</b> = Bantal | <b>Blanket</b> = Selimut.',
+                                    '<b>Lamp</b> = Lampu | <b>Clock</b> = Jam dinding.'
+                                ],
+                                example: 'Contoh: I sleep on my soft <b>bed</b>.'
+                            },
+                            {
+                                icon: '🏠',
+                                title: 'Bagian-bagian Rumah',
+                                points: [
+                                    '<b>Door</b> = Pintu | <b>Window</b> = Jendela.',
+                                    '<b>Chair</b> = Kursi | <b>Table</b> = Meja | <b>Sofa</b> = Sofa.'
+                                ],
+                                example: 'Contoh: Open the <b>door</b>, please! (Tolong buka pintunya!)'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Bed & Pillow', desc: 'Bed = Tempat tidur | Pillow = Bantal' },
+                            { term: 'Door & Window', desc: 'Door = Pintu | Window = Jendela' },
+                            { term: 'Chair & Table', desc: 'Chair = Kursi | Table = Meja' }
+                        ],
+                        practice: [
+                            {
+                                q: 'We sleep on the _____ every night. (tempat tidur)',
+                                options: ['chair', 'bed', 'door', 'window'],
+                                answer: 1,
+                                hint: 'Benda empuk di kamar tempat kita tidur!'
+                            },
+                            {
+                                q: 'Bahasa Inggris dari "Pintu" adalah...',
+                                options: ['Window', 'Door', 'Lamp', 'Pillow'],
+                                answer: 1,
+                                hint: 'Kita membukanya saat masuk ke dalam rumah!'
+                            },
+                            {
+                                q: 'Apa arti dari kata "Pillow"?',
+                                options: ['Selimut', 'Bantal', 'Lampu', 'Kursi'],
+                                answer: 1,
+                                hint: 'Alas empuk untuk kepala kita saat tidur!'
+                            },
+                            {
+                                q: 'I sit on a _____. (kursi)',
+                                options: ['bed', 'chair', 'door', 'clock'],
+                                answer: 1,
+                                hint: 'Benda yang dipakai untuk duduk!'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Bahasa Inggris dari "Jendela" adalah...', options: ['Door', 'Window', 'Table', 'Chair'], answer: 1 },
+                            { q: 'Arti dari kata "Blanket" adalah...', options: ['Bantal', 'Selimut', 'Lampu', 'Kasur'], answer: 1 },
+                            { q: 'Turn on the _____, it is dark! (lampu)', options: ['chair', 'lamp', 'bed', 'door'], answer: 1 },
+                            { q: 'Bahasa Inggris dari "Jam dinding" adalah...', options: ['Lamp', 'Clock', 'Window', 'Sofa'], answer: 1 },
+                            { q: '"Open the window" artinya...', options: ['Tutup pintunya', 'Buka jendelanya', 'Duduk di kursi', 'Tidur di kasur'], answer: 1 }
+                        ]
+                    },
+
+                    // LEVEL 10
+                    {
+                        id: 10,
+                        title: 'Simple Action Verbs (Kata Kerja)',
+                        shortDesc: 'Mengenal kata kerja seru (eat, drink, sleep, play, read, sing).',
+                        concepts: [
+                            {
+                                icon: '🏃',
+                                title: 'Kegiatan Sehari-hari',
+                                points: [
+                                    '<b>Eat</b> = Makan | <b>Drink</b> = Minum | <b>Sleep</b> = Tidur.',
+                                    '<b>Read</b> = Membaca | <b>Write</b> = Menulis | <b>Play</b> = Bermain.'
+                                ],
+                                example: 'Contoh: I like to <b>read</b> a book.'
+                            },
+                            {
+                                icon: '🎵',
+                                title: 'Hobi Menyenangkan',
+                                points: [
+                                    '<b>Sing</b> = Menyanyi | <b>Dance</b> = Menari | <b>Run</b> = Berlari.',
+                                    '<b>Jump</b> = Melompat | <b>Swim</b> = Berenang.'
+                                ],
+                                example: 'Contoh: Let\'s <b>sing</b> a happy song together!'
+                            }
+                        ],
+                        flashcards: [
+                            { term: 'Read & Write', desc: 'Read = Membaca | Write = Menulis' },
+                            { term: 'Sing & Dance', desc: 'Sing = Menyanyi | Dance = Menari' },
+                            { term: 'Run & Jump', desc: 'Run = Berlari | Jump = Melompat' }
+                        ],
+                        practice: [
+                            {
+                                q: 'What is the English for "Membaca"? 📖',
+                                options: ['Write', 'Read', 'Sleep', 'Play'],
+                                answer: 1,
+                                hint: 'Aktivitas yang kita lakukan dengan buku cerita!'
+                            },
+                            {
+                                q: 'Apa arti dari kata "Sleep"? 😴',
+                                options: ['Makan', 'Minum', 'Tidur', 'Berlari'],
+                                answer: 2,
+                                hint: 'Kita melakukannya di malam hari di atas tempat tidur!'
+                            },
+                            {
+                                q: 'I like to _____ a song. (menyanyi) 🎤',
+                                options: ['sing', 'run', 'eat', 'swim'],
+                                answer: 0,
+                                hint: 'Pasangan kata untuk "a song" (lagu)!'
+                            },
+                            {
+                                q: 'Bahasa Inggris dari "Bermain" adalah...',
+                                options: ['Jump', 'Play', 'Read', 'Drink'],
+                                answer: 1,
+                                hint: 'Kita suka melakukannya bersama teman di taman!'
+                            }
+                        ],
+                        evaluation: [
+                            { q: 'Bahasa Inggris dari "Menulis" adalah...', options: ['Read', 'Write', 'Sing', 'Eat'], answer: 1 },
+                            { q: 'Arti dari kata "Run" adalah...', options: ['Melompat', 'Berlari', 'Berenang', 'Menari'], answer: 1 },
+                            { q: 'Fish can _____ in the water. (berenang)', options: ['fly', 'swim', 'sing', 'read'], answer: 1 },
+                            { q: 'Bahasa Inggris dari "Melompat" adalah...', options: ['Jump', 'Sleep', 'Play', 'Drink'], answer: 0 },
+                            { q: '"Let\'s play together" artinya...', options: ['Ayo tidur bersama', 'Ayo bermain bersama', 'Ayo makan bersama', 'Ayo menyanyi bersama'], answer: 1 }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        /* ==========================================================================
+           2. STATE APLIKASI & PENYIMPANAN LOKAL (LOCALSTORAGE KHUSUS KELAS 1-2)
+           ========================================================================== */
+        const STORAGE_KEY = 'petualangan_belajar_sd12_pink_v2';
+
+        function createDefaultStarsMap() {
+            const obj = {};
+            for (let i = 1; i <= 10; i++) obj[i] = 0;
+            return obj;
+        }
+
+        let appState = {
+            studentName: 'Bintang Cilik',
+            soundEnabled: true,
+            streak: 0,
+            lastActiveDate: null,
+            dailyCompletedDate: null,
+            progress: {
+                math: {
+                    unlockedLevel: 1,
+                    stars: createDefaultStarsMap()
+                },
+                english: {
+                    unlockedLevel: 1,
+                    stars: createDefaultStarsMap()
+                }
+            }
+        };
+
+        // State Sesi Belajar Aktif
+        let session = {
+            view: 'home', // 'home' | 'map' | 'learn' | 'certificate'
+            subjectId: null,
+            levelId: null,
+            stage: 'material', // 'material' | 'practice' | 'evaluation' | 'result'
+            cardIndex: 0,
+            qIndex: 0,
+            selectedOption: null,
+            isAnswered: false,
+            showHint: false,
+            evalScore: 0,
+            earnedStars: 0,
+            passed: false
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = {
+                        ...appState,
+                        ...parsed,
+                        progress: {
+                            math: {
+                                unlockedLevel: parsed.progress?.math?.unlockedLevel || 1,
+                                stars: { ...createDefaultStarsMap(), ...(parsed.progress?.math?.stars || {}) }
+                            },
+                            english: {
+                                unlockedLevel: parsed.progress?.english?.unlockedLevel || 1,
+                                stars: { ...createDefaultStarsMap(), ...(parsed.progress?.english?.stars || {}) }
+                            }
+                        }
+                    };
+                }
+                checkStreakIntegrity();
+            } catch (e) {
+                console.error('Gagal memuat state:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateHeaderStats();
+            } catch (e) {
+                console.error('Gagal menyimpan state:', e);
+            }
+        }
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getYesterdayStr() {
+            const d = new Date();
+            d.setDate(d.getDate() - 1);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function checkStreakIntegrity() {
+            const today = getTodayStr();
+            const yesterday = getYesterdayStr();
+            if (appState.lastActiveDate && appState.lastActiveDate !== today && appState.lastActiveDate !== yesterday) {
+                appState.streak = 0;
+                saveState();
+            }
+        }
+
+        function recordDailyActivity() {
+            const today = getTodayStr();
+            const yesterday = getYesterdayStr();
+
+            if (appState.lastActiveDate !== today) {
+                if (appState.lastActiveDate === yesterday) {
+                    appState.streak += 1;
+                } else {
+                    appState.streak = 1;
+                }
+                appState.lastActiveDate = today;
+            }
+            appState.dailyCompletedDate = today;
+            saveState();
+        }
+
+        function getTotalStars() {
+            const mStars = Object.values(appState.progress.math.stars).reduce((a, b) => a + b, 0);
+            const eStars = Object.values(appState.progress.english.stars).reduce((a, b) => a + b, 0);
+            return mStars + eStars;
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('header-streak').textContent = appState.streak;
+            document.getElementById('header-stars').textContent = getTotalStars();
+            document.getElementById('btn-sound').textContent = appState.soundEnabled ? '🔊' : '🔇';
+        }
+
+        /* ==========================================================================
+           3. EFEK SUARA GAMIFIKASI (WEB AUDIO API)
+           ========================================================================== */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            saveState();
+            if (appState.soundEnabled) {
+                playSound('click');
+                showToast('Suara efek diaktifkan', '🔊');
+            } else {
+                showToast('Suara efek dimatikan', '🔇');
+            }
+        }
+
+        function playSound(type) {
+            if (!appState.soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } 
+                else if (type === 'correct') {
+                    const freqs = [523.25, 659.25, 783.99];
+                    freqs.forEach((f, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(f, now + idx * 0.07);
+                        gain.gain.setValueAtTime(0.18, now + idx * 0.07);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.07);
+                        osc.stop(now + idx * 0.07 + 0.25);
+                    });
+                } 
+                else if (type === 'wrong') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.linearRampToValueAtTime(220, now + 0.22);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } 
+                else if (type === 'fanfare') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((f, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        const start = now + i * 0.11;
+                        const dur = i === 3 ? 0.55 : 0.18;
+                        osc.frequency.setValueAtTime(f, start);
+                        gain.gain.setValueAtTime(0.22, start);
+                        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(start);
+                        osc.stop(start + dur);
+                    });
+                }
+            } catch (e) {
+                // Abaikan jika browser memblokir autoplay audio
+            }
+        }
+
+        /* ==========================================================================
+           4. ANIMASI KONFETI & GENERATOR SERTIFIKAT PNG
+           ========================================================================== */
+        let confettiAnimId = null;
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.classList.remove('hidden');
+
+            const colors = ['#EC4899', '#F472B6', '#A855F7', '#F59E0B', '#FB7185', '#34D399'];
+            const pieces = Array.from({ length: 110 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                w: Math.random() * 10 + 6,
+                h: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 4,
+                vy: Math.random() * 4 + 2.5,
+                rot: Math.random() * 360,
+                vRot: (Math.random() - 0.5) * 10
+            }));
+
+            let frame = 0;
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vRot;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                frame++;
+                if (frame < 190) {
+                    confettiAnimId = requestAnimationFrame(draw);
+                } else {
+                    canvas.classList.add('hidden');
+                }
+            }
+            draw();
+        }
+
+        function downloadCertificatePNG(subjectId) {
+            playSound('click');
+            const subj = CURRICULUM[subjectId];
+            const canvas = document.createElement('canvas');
+            canvas.width = 1200;
+            canvas.height = 850;
+            const ctx = canvas.getContext('2d');
+
+            // Latar Belakang Pink Pastel Lembut
+            ctx.fillStyle = '#FFF5F8';
+            ctx.fillRect(0, 0, 1200, 850);
+
+            const primaryColor = subjectId === 'math' ? '#EC4899' : '#A855F7';
+            const secondaryColor = '#F472B6';
+
+            ctx.strokeStyle = primaryColor;
+            ctx.lineWidth = 24;
+            ctx.strokeRect(30, 30, 1140, 790);
+
+            ctx.strokeStyle = secondaryColor;
+            ctx.lineWidth = 6;
+            ctx.strokeRect(54, 54, 1092, 742);
+
+            // Header Pita
+            ctx.fillStyle = primaryColor;
+            ctx.beginPath();
+            ctx.roundRect(300, 95, 600, 64, 32);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 26px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('PENGHARGAAN BELAJAR CERIA SD', 600, 136);
+
+            // Judul Sertifikat
+            ctx.fillStyle = '#1E293B';
+            ctx.font = '900 62px sans-serif';
+            ctx.fillText('SERTIFIKAT KELULUSAN', 600, 240);
+
+            ctx.fillStyle = '#64748B';
+            ctx.font = '600 26px sans-serif';
+            ctx.fillText('Dengan bangga diberikan kepada:', 600, 305);
+
+            // Nama Siswa
+            ctx.fillStyle = primaryColor;
+            ctx.font = '900 58px sans-serif';
+            ctx.fillText(appState.studentName.toUpperCase(), 600, 390);
+
+            ctx.strokeStyle = '#FBCFE8';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(280, 415);
+            ctx.lineTo(920, 415);
+            ctx.stroke();
+
+            const totalLevels = subj.levels.length;
+            ctx.fillStyle = '#334155';
+            ctx.font = '500 26px sans-serif';
+            ctx.fillText(`Telah berhasil menamatkan seluruh ${totalLevels} Level Petualangan Belajar`, 600, 480);
+
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '800 34px sans-serif';
+            ctx.fillText(`Mata Pelajaran ${subj.title} (Kelas 1 - 2 SD)`, 600, 535);
+
+            const totalSubjStars = Object.values(appState.progress[subjectId].stars).reduce((a, b) => a + b, 0);
+            const maxSubjStars = totalLevels * 3;
+            ctx.fillStyle = '#F59E0B';
+            ctx.font = 'bold 30px sans-serif';
+            ctx.fillText(`⭐ Total Perolehan: ${totalSubjStars} / ${maxSubjStars} Bintang ⭐`, 600, 600);
+
+            const todayFormatted = new Date().toLocaleDateString('id-ID', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+
+            ctx.fillStyle = '#64748B';
+            ctx.font = '600 22px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Tanggal Lulus: ${todayFormatted}`, 120, 720);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#1E293B';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillText(`${subj.mascotEmoji} ${subj.mascotName}`, 1080, 705);
+            ctx.fillStyle = '#64748B';
+            ctx.font = '500 20px sans-serif';
+            ctx.fillText('Mentor Petualangan Belajar', 1080, 735);
+
+            const link = document.createElement('a');
+            link.download = `Sertifikat_${subj.title}_${appState.studentName.replace(/\s+/g, '_')}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Sertifikat berhasil diunduh!', '🎉');
+        }
+
+        /* ==========================================================================
+           5. NAVIGASI & MODAL HELPER
+           ========================================================================== */
+        function navigateTo(view, subjectId = null, levelId = null) {
+            playSound('click');
+            session.view = view;
+            if (subjectId) session.subjectId = subjectId;
+            if (levelId) {
+                session.levelId = levelId;
+                session.stage = 'material';
+                session.cardIndex = 0;
+                session.qIndex = 0;
+                session.selectedOption = null;
+                session.isAnswered = false;
+                session.showHint = false;
+                session.evalScore = 0;
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function openNameModal() {
+            playSound('click');
+            const modal = document.getElementById('name-modal');
+            const input = document.getElementById('student-name-input');
+            input.value = appState.studentName === 'Bintang Cilik' ? '' : appState.studentName;
+            modal.classList.remove('hidden');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closeNameModal() {
+            document.getElementById('name-modal').classList.add('hidden');
+        }
+
+        function saveStudentName() {
+            const val = document.getElementById('student-name-input').value.trim();
+            if (val.length > 0) {
+                appState.studentName = val;
+                saveState();
+                playSound('correct');
+                showToast(`Halo, ${appState.studentName}!`, '👋');
+            }
+            closeNameModal();
+            render();
+        }
+
+        function openFlashcard() {
+            playSound('click');
+            const subj = CURRICULUM[session.subjectId];
+            const lvl = subj.levels.find(l => l.id === session.levelId);
+            
+            document.getElementById('flashcard-title').textContent = `Kartu Pintar • Level ${lvl.id}`;
+            const body = document.getElementById('flashcard-body');
+            body.innerHTML = lvl.flashcards.map(fc => `
+                <div class="p-4 rounded-2xl bg-pink-50 border border-pink-200">
+                    <div class="font-display font-extrabold text-sm text-pink-700 mb-1">📌 ${fc.term}</div>
+                    <div class="text-sm text-slate-700 leading-relaxed font-medium">${fc.desc}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('flashcard-modal').classList.remove('hidden');
+        }
+
+        function closeFlashcard() {
+            playSound('click');
+            document.getElementById('flashcard-modal').classList.add('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(msg, icon = '✨') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            box.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 2600);
+        }
+
+        /* ==========================================================================
+           6. RENDER HALAMAN UTAMA
+           ========================================================================== */
+        function render() {
+            const container = document.getElementById('app-container');
+            if (session.view === 'home') {
+                container.innerHTML = renderHome();
+            } else if (session.view === 'map') {
+                container.innerHTML = renderMap();
+            } else if (session.view === 'learn') {
+                container.innerHTML = renderLearnSession();
+            } else if (session.view === 'certificate') {
+                container.innerHTML = renderCertificateView();
+            }
+        }
+
+        function renderHome() {
+            const today = getTodayStr();
+            const isDailyDone = appState.dailyCompletedDate === today;
+
+            const mathTotalLevels = CURRICULUM.math.levels.length;
+            const engTotalLevels = CURRICULUM.english.levels.length;
+
+            const mathStars = Object.values(appState.progress.math.stars).reduce((a, b) => a + b, 0);
+            const engStars = Object.values(appState.progress.english.stars).reduce((a, b) => a + b, 0);
+
+            const mathCompletedCount = Object.values(appState.progress.math.stars).filter(s => s > 0).length;
+            const engCompletedCount = Object.values(appState.progress.english.stars).filter(s => s > 0).length;
+
+            return `
+                <div class="space-y-6 animate-pop">
+                    <!-- Kartu Sapaan & Target Harian -->
+                    <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-card border border-pink-100">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-pink-50">
+                            <div>
+                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100 text-pink-700 text-xs font-extrabold mb-2">
+                                    <span>🎀</span> KELAS 1 - 2 SD • 20 MATERI LENGKAP
+                                </div>
+                                <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800 flex items-center gap-2 flex-wrap">
+                                    Halo, <span class="text-math">${appState.studentName}</span>!
+                                    <button onclick="openNameModal()" class="text-xs font-sans font-bold px-2.5 py-1 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-700 transition-colors" title="Ubah Nama">
+                                        ✏️ Ubah Nama
+                                    </button>
+                                </h2>
+                                <p class="text-sm text-slate-500 mt-1">Yuk main sambil belajar dan kumpulkan banyak bintang hari ini!</p>
+                            </div>
+                        </div>
+
+                        <!-- Bar Status Gamifikasi Harian -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4">
+                            <div class="p-3.5 rounded-2xl ${isDailyDone ? 'bg-mint-light border border-green-200' : 'bg-warm border border-pink-200'} flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-xl ${isDailyDone ? 'bg-mint text-white' : 'bg-math text-white'} flex items-center justify-center text-xl shrink-0 shadow-xs">
+                                    ${isDailyDone ? '✅' : '🎯'}
+                                </div>
+                                <div>
+                                    <div class="text-xs font-bold uppercase tracking-wider ${isDailyDone ? 'text-green-700' : 'text-pink-700'}">Target Belajar Hari Ini</div>
+                                    <div class="font-display font-extrabold text-sm text-slate-800">
+                                        ${isDailyDone ? 'Hore! Target 1 Level Tercapai!' : 'Selesaikan 1 Level Hari Ini (0/1)'}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-purple-50/80 border border-purple-200 flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-pink-400 to-purple-500 text-white flex items-center justify-center text-xl shrink-0 shadow-xs">
+                                    🔥
+                                </div>
+                                <div>
+                                    <div class="text-xs font-bold uppercase tracking-wider text-purple-700">Api Semangat Harian</div>
+                                    <div class="font-display font-extrabold text-sm text-slate-800">
+                                        ${appState.streak > 0 ? `${appState.streak} Hari Berturut-turut!` : 'Mulai hari ke-1 sekarang!'}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Pilihan Mata Pelajaran -->
+                    <section>
+                        <h3 class="font-display font-extrabold text-lg text-slate-800 mb-3 px-1">Pilih Dunia Bermainmu:</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            
+                            <!-- Kartu Matematika -->
+                            <div onclick="navigateTo('map', 'math')" class="cursor-pointer group bg-white rounded-3xl p-5 border-2 border-pink-100 hover:border-math shadow-card transition-all relative overflow-hidden">
+                                <div class="absolute -right-4 -top-4 w-24 h-24 bg-pink-100/80 rounded-full group-hover:scale-125 transition-transform"></div>
+                                
+                                <div class="relative flex items-start justify-between mb-4">
+                                    <div class="w-16 h-16 rounded-2xl bg-pink-100 flex items-center justify-center text-4xl animate-float shadow-xs">
+                                        🐰
+                                    </div>
+                                    <span class="px-3 py-1 rounded-full bg-pink-50 border border-pink-200 font-display font-extrabold text-xs text-math">
+                                        ⭐ ${mathStars} / ${mathTotalLevels * 3}
+                                    </span>
+                                </div>
+
+                                <h4 class="font-display font-black text-xl text-slate-800 group-hover:text-math transition-colors">Matematika Ceria (10 Level)</h4>
+                                <p class="text-xs font-semibold text-pink-600 mb-2">Bersama Mimi si Kelinci Lucu</p>
+                                <p class="text-xs text-slate-500 leading-relaxed mb-4">Angka 1–20, tambah, kurang, kali, bagi, waktu, uang & pengukuran.</p>
+
+                                <div class="mb-4">
+                                    <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
+                                        <span>Progres Level</span>
+                                        <span>${mathCompletedCount} / ${mathTotalLevels} Level Lulus</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-pink-50 rounded-full overflow-hidden">
+                                        <div class="h-full bg-math rounded-full transition-all duration-500" style="width: ${(mathCompletedCount / mathTotalLevels) * 100}%"></div>
+                                    </div>
+                                </div>
+
+                                <button class="w-full py-3 rounded-2xl bg-math text-white font-display font-extrabold text-sm shadow-3d-pink btn-3d">
+                                    Main Matematika →
+                                </button>
+                            </div>
+
+                            <!-- Kartu Bahasa Inggris -->
+                            <div onclick="navigateTo('map', 'english')" class="cursor-pointer group bg-white rounded-3xl p-5 border-2 border-purple-100 hover:border-eng shadow-card transition-all relative overflow-hidden">
+                                <div class="absolute -right-4 -top-4 w-24 h-24 bg-purple-100/80 rounded-full group-hover:scale-125 transition-transform"></div>
+                                
+                                <div class="relative flex items-start justify-between mb-4">
+                                    <div class="w-16 h-16 rounded-2xl bg-purple-100 flex items-center justify-center text-4xl animate-float shadow-xs" style="animation-delay: 0.4s;">
+                                        🐱
+                                    </div>
+                                    <span class="px-3 py-1 rounded-full bg-purple-50 border border-purple-200 font-display font-extrabold text-xs text-eng">
+                                        ⭐ ${engStars} / ${engTotalLevels * 3}
+                                    </span>
+                                </div>
+
+                                <h4 class="font-display font-black text-xl text-slate-800 group-hover:text-eng transition-colors">Bahasa Inggris Ceria (10 Level)</h4>
+                                <p class="text-xs font-semibold text-purple-600 mb-2">Bersama Cici si Kucing Pintar</p>
+                                <p class="text-xs text-slate-500 leading-relaxed mb-4">Sapaan, warna, hewan, keluarga, buah, tubuh, makanan & kata kerja.</p>
+
+                                <div class="mb-4">
+                                    <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
+                                        <span>Progres Level</span>
+                                        <span>${engCompletedCount} / ${engTotalLevels} Level Lulus</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-purple-50 rounded-full overflow-hidden">
+                                        <div class="h-full bg-eng rounded-full transition-all duration-500" style="width: ${(engCompletedCount / engTotalLevels) * 100}%"></div>
+                                    </div>
+                                </div>
+
+                                <button class="w-full py-3 rounded-2xl bg-eng text-white font-display font-extrabold text-sm shadow-3d-purple btn-3d">
+                                    Main B. Inggris →
+                                </button>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- Panduan Alur Singkat -->
+                    <section class="bg-pink-50/80 border border-pink-200/80 rounded-2xl p-4 flex items-center gap-3.5">
+                        <div class="text-2xl shrink-0">💖</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            <strong class="text-slate-800">Cara Bermain:</strong> Baca materi singkat → Kerjakan 4 latihan seru (bisa buka <b>Kartu Pintar</b>) → Jawab 5 kuis evaluasi (minimal benar 4) untuk membuka level baru!
+                        </p>
+                    </section>
+                </div>
+            `;
+        }
+
+        function renderMap() {
+            const subj = CURRICULUM[session.subjectId];
+            const prog = appState.progress[session.subjectId];
+            const totalLevels = subj.levels.length;
+            const isMath = session.subjectId === 'math';
+            const accentBg = isMath ? 'bg-math' : 'bg-eng';
+            const accentLight = isMath ? 'bg-pink-50 border-pink-200 text-math' : 'bg-purple-50 border-purple-200 text-eng';
+            const btnShadow = isMath ? 'shadow-3d-pink' : 'shadow-3d-purple';
+
+            const completedCount = subj.levels.filter(l => (prog.stars[l.id] || 0) > 0).length;
+            const allLevelsPassed = completedCount === totalLevels;
+            const totalSubjStars = Object.values(prog.stars).reduce((a, b) => a + b, 0);
+
+            return `
+                <div class="space-y-5 animate-pop">
+                    <div class="flex items-center justify-between">
+                        <button onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-pink-200 hover:bg-pink-50 font-display font-bold text-sm text-slate-700 shadow-2xs">
+                            ← Beranda
+                        </button>
+                        <span class="px-3 py-1.5 rounded-xl border font-display font-extrabold text-xs ${accentLight}">
+                            ${subj.mascotEmoji} ${subj.mascotName}
+                        </span>
+                    </div>
+
+                    <div class="${accentBg} rounded-3xl p-5 sm:p-6 text-white shadow-lg relative overflow-hidden">
+                        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-4xl shrink-0">
+                                    ${subj.mascotEmoji}
+                                </div>
+                                <div>
+                                    <h2 class="font-display font-black text-2xl">${subj.title}</h2>
+                                    <p class="text-white/90 text-xs sm:text-sm mt-0.5">Selesaikan ${totalLevels} level ceria untuk mendapatkan Sertifikat!</p>
+                                </div>
+                            </div>
+                            <div class="bg-white/15 backdrop-blur-xs px-4 py-2.5 rounded-2xl text-center shrink-0">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-white/80">Progres Mapel</div>
+                                <div class="font-display font-black text-lg">${completedCount}/${totalLevels} Level • ⭐ ${totalSubjStars}/${totalLevels * 3}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${allLevelsPassed ? `
+                        <div class="bg-gradient-to-r from-pink-500 to-purple-500 rounded-3xl p-5 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div class="flex items-center gap-3 text-center sm:text-left">
+                                <span class="text-4xl">🏆</span>
+                                <div>
+                                    <h3 class="font-display font-black text-lg">Horeee! Semua ${totalLevels} Level Tamat!</h3>
+                                    <p class="text-xs text-white/95">Sertifikat Kelulusan ${subj.title} milikmu siap dicetak.</p>
+                                </div>
+                            </div>
+                            <button onclick="navigateTo('certificate', '${session.subjectId}')" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white text-pink-600 font-display font-black text-sm shadow-md hover:scale-105 transition-transform shrink-0">
+                                🎓 Lihat Sertifikat
+                            </button>
+                        </div>
+                    ` : ''}
+
+                    <div class="space-y-3 relative">
+                        ${subj.levels.map((lvl) => {
+                            const isUnlocked = lvl.id <= prog.unlockedLevel;
+                            const starsEarned = prog.stars[lvl.id] || 0;
+                            const isCompleted = starsEarned > 0;
+
+                            return `
+                                <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 ${isUnlocked ? (isCompleted ? 'border-green-300' : 'border-pink-100') : 'border-slate-100 opacity-75'} shadow-card transition-all">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                        <div class="flex items-start gap-3.5">
+                                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-display font-black text-lg shrink-0 ${
+                                                !isUnlocked ? 'bg-slate-100 text-slate-400' :
+                                                isCompleted ? 'bg-mint text-white' : `${accentBg} text-white`
+                                            }">
+                                                ${!isUnlocked ? '🔒' : isCompleted ? '✓' : lvl.id}
+                                            </div>
+
+                                            <div>
+                                                <div class="flex items-center gap-2 flex-wrap">
+                                                    <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${isUnlocked ? 'bg-pink-100 text-pink-700' : 'bg-slate-100 text-slate-500'}">
+                                                        Level ${lvl.id} / ${totalLevels}
+                                                    </span>
+                                                    <div class="text-sm tracking-widest">
+                                                        ${[1, 2, 3].map(s => s <= starsEarned ? '⭐' : '<span class="opacity-25">⭐</span>').join('')}
+                                                    </div>
+                                                </div>
+                                                <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-800 mt-1">${lvl.title}</h3>
+                                                <p class="text-xs text-slate-500 mt-0.5">${lvl.shortDesc}</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="shrink-0">
+                                            ${isUnlocked ? `
+                                                <button onclick="navigateTo('learn', '${session.subjectId}', ${lvl.id})" 
+                                                        class="w-full sm:w-auto px-5 py-3 rounded-2xl ${isCompleted ? 'bg-mint shadow-3d-green' : `${accentBg} ${btnShadow}`} text-white font-display font-extrabold text-sm btn-3d">
+                                                    ${isCompleted ? 'Ulangi Level' : 'Mulai Level →'}
+                                                </button>
+                                            ` : `
+                                                <div class="w-full sm:w-auto text-center px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-400 font-display font-bold text-xs">
+                                                    Terkunci (Luluskan Level ${lvl.id - 1})
+                                                </div>
+                                            `}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLearnSession() {
+            const subj = CURRICULUM[session.subjectId];
+            const lvl = subj.levels.find(l => l.id === session.levelId);
+            const isMath = session.subjectId === 'math';
+            const accentBg = isMath ? 'bg-math' : 'bg-eng';
+            const btnShadow = isMath ? 'shadow-3d-pink' : 'shadow-3d-purple';
+
+            const stages = [
+                { id: 'material', label: '1. Materi', icon: '📖' },
+                { id: 'practice', label: '2. Latihan', icon: '🧩' },
+                { id: 'evaluation', label: '3. Kuis', icon: '🏆' }
+            ];
+
+            const stepperHtml = `
+                <div class="flex items-center justify-between gap-2 mb-5">
+                    <button onclick="navigateTo('map', '${session.subjectId}')" class="px-3 py-2 rounded-xl bg-white border border-pink-200 hover:bg-pink-50 font-display font-bold text-xs text-slate-600 shrink-0">
+                        ✕ Keluar
+                    </button>
+
+                    <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-2xl border border-pink-100 shadow-2xs overflow-x-auto">
+                        ${stages.map((st, idx) => {
+                            const isCurrent = session.stage === st.id || (session.stage === 'result' && st.id === 'evaluation');
+                            return `
+                                <span class="px-2.5 py-1 rounded-xl text-xs font-display font-extrabold whitespace-nowrap ${
+                                    isCurrent ? `${accentBg} text-white` : 'text-slate-400'
+                                }">
+                                    ${st.icon} ${st.label}
+                                </span>
+                                ${idx < 2 ? '<span class="text-pink-200 text-xs">›</span>' : ''}
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <button onclick="openFlashcard()" class="px-3 py-2 rounded-xl bg-pink-100 hover:bg-pink-200 border border-pink-300 font-display font-extrabold text-xs text-pink-800 flex items-center gap-1 shrink-0 shadow-2xs" title="Buka Kartu Pintar">
+                        <span>💡</span> <span class="hidden sm:inline">Kartu Pintar</span>
+                    </button>
+                </div>
+            `;
+
+            if (session.stage === 'material') {
+                const card = lvl.concepts[session.cardIndex];
+                const isLastCard = session.cardIndex === lvl.concepts.length - 1;
+
+                return `
+                    <div class="animate-pop">
+                        ${stepperHtml}
+
+                        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-card border border-pink-100">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-700 font-display font-extrabold text-xs">
+                                    Kartu Konsep ${session.cardIndex + 1} dari ${lvl.concepts.length}
+                                </span>
+                                <span class="text-xs font-bold text-slate-400">Level ${lvl.id}</span>
+                            </div>
+
+                            <div class="flex items-center gap-3.5 mb-5">
+                                <div class="w-14 h-14 rounded-2xl ${isMath ? 'bg-pink-100' : 'bg-purple-100'} flex items-center justify-center text-3xl shrink-0">
+                                    ${card.icon}
+                                </div>
+                                <h2 class="font-display font-black text-xl sm:text-2xl text-slate-800 leading-snug">${card.title}</h2>
+                            </div>
+
+                            <ul class="space-y-3 mb-5">
+                                ${card.points.map(pt => `
+                                    <li class="flex items-start gap-2.5 text-sm sm:text-base text-slate-700 leading-relaxed bg-pink-50/50 p-3.5 rounded-2xl border border-pink-100/80">
+                                        <span class="text-math font-bold mt-0.5">✦</span>
+                                        <span>${pt}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+
+                            <div class="p-4 rounded-2xl ${isMath ? 'bg-pink-50 border border-pink-200 text-pink-950' : 'bg-purple-50 border border-purple-200 text-purple-950'} text-sm sm:text-base mb-6">
+                                ${card.example}
+                            </div>
+
+                            <div class="flex items-center justify-between gap-3">
+                                ${session.cardIndex > 0 ? `
+                                    <button onclick="prevConceptCard()" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 font-display font-extrabold text-sm text-slate-700">
+                                        ← Sebelumnya
+                                    </button>
+                                ` : '<div></div>'}
+
+                                <button onclick="nextConceptCard()" class="flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl ${accentBg} ${btnShadow} text-white font-display font-extrabold text-sm sm:text-base btn-3d">
+                                    ${isLastCard ? 'Lanjut ke Latihan Seru →' : 'Kartu Berikutnya →'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (session.stage === 'practice') {
+                const qObj = lvl.practice[session.qIndex];
+                const isLastQ = session.qIndex === lvl.practice.length - 1;
+
+                return `
+                    <div class="animate-pop">
+                        ${stepperHtml}
+
+                        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-card border border-pink-100">
+                            <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+                                <span class="text-math font-extrabold">🧩 Latihan Terbimbing</span>
+                                <span>Soal ${session.qIndex + 1} / ${lvl.practice.length}</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-pink-50 rounded-full overflow-hidden mb-6">
+                                <div class="h-full bg-math transition-all duration-300" style="width: ${((session.qIndex + 1) / lvl.practice.length) * 100}%"></div>
+                            </div>
+
+                            <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-800 leading-relaxed mb-5">
+                                ${qObj.q}
+                            </h3>
+
+                            <div class="space-y-3 mb-5">
+                                ${qObj.options.map((opt, idx) => {
+                                    let btnStyle = 'bg-white border-2 border-pink-100 hover:border-math text-slate-700';
+                                    let badgeStyle = 'bg-pink-50 text-pink-600';
+
+                                    if (session.selectedOption === idx) {
+                                        if (idx === qObj.answer) {
+                                            btnStyle = 'bg-mint-light border-2 border-mint text-green-900 font-bold';
+                                            badgeStyle = 'bg-mint text-white';
+                                        } else {
+                                            btnStyle = 'bg-red-50 border-2 border-red-400 text-red-900 animate-shake';
+                                            badgeStyle = 'bg-red-500 text-white';
+                                        }
+                                    }
+
+                                    const letters = ['A', 'B', 'C', 'D'];
+                                    return `
+                                        <button onclick="handlePracticeAnswer(${idx})" ${session.isAnswered ? 'disabled' : ''}
+                                                class="w-full text-left p-4 rounded-2xl transition-all flex items-center gap-3.5 ${btnStyle}">
+                                            <span class="w-8 h-8 rounded-xl flex items-center justify-center font-display font-extrabold text-sm shrink-0 ${badgeStyle}">
+                                                ${letters[idx]}
+                                            </span>
+                                            <span class="text-sm sm:text-base font-semibold">${opt}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            ${session.showHint && !session.isAnswered ? `
+                                <div class="p-4 rounded-2xl bg-pink-50 border-2 border-pink-300 mb-5 flex items-start gap-3 animate-pop">
+                                    <span class="text-2xl shrink-0">${subj.mascotEmoji}</span>
+                                    <div>
+                                        <div class="font-display font-extrabold text-xs text-pink-700 uppercase mb-0.5">Petunjuk dari ${subj.mascotName}:</div>
+                                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${qObj.hint}</p>
+                                        <p class="text-xs font-bold text-pink-600 mt-1">Yuk coba pilih lagi ya! 💖</p>
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            ${session.isAnswered ? `
+                                <div class="p-4 rounded-2xl bg-mint-light border border-green-300 mb-5 flex items-center justify-between gap-3 animate-pop">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-2xl">🎉</span>
+                                        <div class="font-display font-extrabold text-sm text-green-800">Hore! Benar sekali!</div>
+                                    </div>
+                                    <button onclick="nextPracticeQuestion()" class="px-5 py-2.5 rounded-xl bg-mint text-white font-display font-extrabold text-sm shadow-3d-green btn-3d shrink-0">
+                                        ${isLastQ ? 'Mulai Kuis →' : 'Soal Berikutnya →'}
+                                    </button>
+                                </div>
+                            ` : `
+                                <div class="flex justify-between items-center pt-2">
+                                    <button onclick="openFlashcard()" class="text-xs font-bold text-pink-600 hover:underline flex items-center gap-1">
+                                        💡 Lupa? Buka Kartu Pintar
+                                    </button>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (session.stage === 'evaluation') {
+                const qObj = lvl.evaluation[session.qIndex];
+                const isLastQ = session.qIndex === lvl.evaluation.length - 1;
+
+                return `
+                    <div class="animate-pop">
+                        ${stepperHtml}
+
+                        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-card border-2 ${isMath ? 'border-pink-200' : 'border-purple-200'}">
+                            <div class="flex items-center justify-between text-xs font-bold mb-2">
+                                <span class="px-2.5 py-1 rounded-lg ${isMath ? 'bg-pink-100 text-math' : 'bg-purple-100 text-eng'} font-display font-extrabold">
+                                    🏆 Kuis Evaluasi (Tanpa Petunjuk)
+                                </span>
+                                <span class="text-slate-500">Soal ${session.qIndex + 1} / ${lvl.evaluation.length}</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-pink-50 rounded-full overflow-hidden mb-6">
+                                <div class="h-full ${accentBg} transition-all duration-300" style="width: ${((session.qIndex + 1) / lvl.evaluation.length) * 100}%"></div>
+                            </div>
+
+                            <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-800 leading-relaxed mb-5">
+                                ${qObj.q}
+                            </h3>
+
+                            <div class="space-y-3 mb-6">
+                                ${qObj.options.map((opt, idx) => {
+                                    let btnStyle = 'bg-white border-2 border-pink-100 hover:border-pink-300 text-slate-700';
+                                    let badgeStyle = 'bg-pink-50 text-pink-600';
+
+                                    if (session.isAnswered) {
+                                        if (idx === qObj.answer) {
+                                            btnStyle = 'bg-mint-light border-2 border-mint text-green-900 font-bold';
+                                            badgeStyle = 'bg-mint text-white';
+                                        } else if (session.selectedOption === idx) {
+                                            btnStyle = 'bg-red-50 border-2 border-red-400 text-red-900';
+                                            badgeStyle = 'bg-red-500 text-white';
+                                        } else {
+                                            btnStyle = 'bg-slate-50 border-2 border-slate-100 text-slate-400';
+                                        }
+                                    }
+
+                                    const letters = ['A', 'B', 'C', 'D'];
+                                    return `
+                                        <button onclick="handleEvaluationAnswer(${idx})" ${session.isAnswered ? 'disabled' : ''}
+                                                class="w-full text-left p-4 rounded-2xl transition-all flex items-center gap-3.5 ${btnStyle}">
+                                            <span class="w-8 h-8 rounded-xl flex items-center justify-center font-display font-extrabold text-sm shrink-0 ${badgeStyle}">
+                                                ${letters[idx]}
+                                            </span>
+                                            <span class="text-sm sm:text-base font-semibold">${opt}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            ${session.isAnswered ? `
+                                <div class="flex items-center justify-between pt-2 border-t border-pink-50 animate-pop">
+                                    <div class="font-display font-extrabold text-sm ${session.selectedOption === qObj.answer ? 'text-green-600' : 'text-red-500'}">
+                                        ${session.selectedOption === qObj.answer ? '✅ Jawaban Benar!' : '❌ Kurang Tepat'}
+                                    </div>
+                                    <button onclick="nextEvaluationQuestion()" class="px-6 py-3 rounded-2xl ${accentBg} ${btnShadow} text-white font-display font-extrabold text-sm btn-3d">
+                                        ${isLastQ ? 'Lihat Hasil Akhir 🏆' : 'Soal Selanjutnya →'}
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (session.stage === 'result') {
+                const totalQ = lvl.evaluation.length;
+                const percent = Math.round((session.evalScore / totalQ) * 100);
+                const prog = appState.progress[session.subjectId];
+                const totalLevels = subj.levels.length;
+                const allLevelsPassed = subj.levels.every(l => (prog.stars[l.id] || 0) > 0);
+                const hasNextLevel = session.levelId < totalLevels;
+
+                return `
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-pink-100 text-center animate-pop">
+                        <div class="w-20 h-20 rounded-3xl ${session.passed ? 'bg-pink-100' : 'bg-slate-100'} flex items-center justify-center text-5xl mx-auto mb-4 animate-float">
+                            ${session.passed ? '🏆' : '💪'}
+                        </div>
+
+                        <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800 mb-1">
+                            ${session.passed ? 'Hore, Kamu Hebat!' : 'Ayo Coba Lagi!'}
+                        </h2>
+                        <p class="text-sm text-slate-500 mb-5">
+                            ${session.passed 
+                                ? `Pintar sekali ${appState.studentName}! Level ${lvl.id} berhasil kamu taklukkan.` 
+                                : 'Syarat lulus minimal benar 4 dari 5 soal (80%). Semangat belajar lagi ya!'}
+                        </p>
+
+                        <div class="flex justify-center gap-3 text-4xl sm:text-5xl my-5">
+                            ${[1, 2, 3].map(s => `
+                                <span class="${s <= session.earnedStars ? 'scale-110 drop-shadow-sm' : 'opacity-20 grayscale'} transition-all">⭐</span>
+                            `).join('')}
+                        </div>
+
+                        <div class="inline-flex items-center gap-6 bg-pink-50 border border-pink-200 px-6 py-3.5 rounded-2xl mb-6">
+                            <div>
+                                <div class="text-[11px] font-bold text-pink-500 uppercase">Jawaban Benar</div>
+                                <div class="font-display font-black text-xl text-slate-800">${session.evalScore} / ${totalQ}</div>
+                            </div>
+                            <div class="w-px h-8 bg-pink-200"></div>
+                            <div>
+                                <div class="text-[11px] font-bold text-pink-500 uppercase">Nilai Akhir</div>
+                                <div class="font-display font-black text-xl ${session.passed ? 'text-mint' : 'text-pink-600'}">${percent}%</div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row justify-center gap-3">
+                            ${session.passed ? `
+                                ${hasNextLevel ? `
+                                    <button onclick="navigateTo('learn', '${session.subjectId}', ${session.levelId + 1})" class="px-6 py-3.5 rounded-2xl ${accentBg} ${btnShadow} text-white font-display font-extrabold text-sm sm:text-base btn-3d">
+                                        Lanjut ke Level ${session.levelId + 1} →
+                                    </button>
+                                ` : ''}
+                                <button onclick="navigateTo('map', '${session.subjectId}')" class="px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-extrabold text-sm sm:text-base">
+                                    Lihat Peta Level
+                                </button>
+                                ${allLevelsPassed ? `
+                                    <button onclick="navigateTo('certificate', '${session.subjectId}')" class="px-6 py-3.5 rounded-2xl bg-pink-500 hover:bg-pink-600 text-white font-display font-extrabold text-sm sm:text-base shadow-md">
+                                        🎓 Klaim Sertifikat Kelulusan
+                                    </button>
+                                ` : ''}
+                            ` : `
+                                <button onclick="navigateTo('learn', '${session.subjectId}', ${lvl.id})" class="px-6 py-3.5 rounded-2xl ${accentBg} ${btnShadow} text-white font-display font-extrabold text-sm sm:text-base btn-3d">
+                                    🔄 Ulangi Materi & Latihan
+                                </button>
+                                <button onclick="navigateTo('map', '${session.subjectId}')" class="px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-extrabold text-sm">
+                                    Kembali ke Peta
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderCertificateView() {
+            const subj = CURRICULUM[session.subjectId];
+            const isMath = session.subjectId === 'math';
+            const totalLevels = subj.levels.length;
+            const totalSubjStars = Object.values(appState.progress[session.subjectId].stars).reduce((a, b) => a + b, 0);
+            const todayFormatted = new Date().toLocaleDateString('id-ID', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+
+            return `
+                <div class="space-y-5 animate-pop">
+                    <div class="flex items-center justify-between">
+                        <button onclick="navigateTo('map', '${session.subjectId}')" class="px-3.5 py-2 rounded-xl bg-white border border-pink-200 hover:bg-pink-50 font-display font-bold text-sm text-slate-700">
+                            ← Kembali ke Peta
+                        </button>
+                        <button onclick="launchConfetti(); playSound('fanfare');" class="px-3.5 py-2 rounded-xl bg-pink-100 text-pink-700 font-display font-bold text-xs">
+                            🎉 Rayakan Lagi!
+                        </button>
+                    </div>
+
+                    <div class="bg-cream rounded-3xl p-3 sm:p-5 shadow-xl border-4 ${isMath ? 'border-math' : 'border-eng'}">
+                        <div class="border-2 border-pink-300 rounded-2xl p-5 sm:p-8 text-center relative overflow-hidden">
+                            <div class="inline-block px-4 py-1.5 rounded-full ${isMath ? 'bg-math' : 'bg-eng'} text-white font-display font-extrabold text-[11px] sm:text-xs tracking-wider uppercase mb-3">
+                                Penghargaan Belajar Ceria SD
+                            </div>
+
+                            <h2 class="font-display font-black text-2xl sm:text-4xl text-slate-800 tracking-tight mb-2">
+                                SERTIFIKAT KELULUSAN
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500">Dengan bangga diberikan kepada:</p>
+
+                            <div class="my-4 py-2 border-b-2 border-pink-200 max-w-md mx-auto">
+                                <div class="font-display font-black text-2xl sm:text-3xl ${isMath ? 'text-math' : 'text-eng'} uppercase">
+                                    ${appState.studentName}
+                                </div>
+                            </div>
+
+                            <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                                Telah berhasil menamatkan seluruh ${totalLevels} Level Petualangan Belajar pada mata pelajaran
+                                <strong class="text-slate-800 block text-base sm:text-lg mt-1">${subj.title} (Kelas 1 - 2 SD)</strong>
+                            </p>
+
+                            <div class="my-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-display font-extrabold text-xs sm:text-sm">
+                                ⭐ Total Perolehan: ${totalSubjStars} / ${totalLevels * 3} Bintang ⭐
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-pink-200/80 flex items-center justify-between text-left text-xs">
+                                <div>
+                                    <div class="text-slate-400">Tanggal Lulus</div>
+                                    <div class="font-bold text-slate-700">${todayFormatted}</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="font-display font-extrabold text-slate-800">${subj.mascotEmoji} ${subj.mascotName}</div>
+                                    <div class="text-slate-400">Mentor Petualangan</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                        <button onclick="downloadCertificatePNG('${session.subjectId}')" class="px-6 py-4 rounded-2xl bg-mint text-white font-display font-extrabold text-sm sm:text-base shadow-3d-green btn-3d flex items-center justify-center gap-2">
+                            <span>📥</span> Unduh Sertifikat (Gambar PNG)
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* ==========================================================================
+           7. LOGIKA INTERAKSI SESI BELAJAR
+           ========================================================================== */
+        function prevConceptCard() {
+            if (session.cardIndex > 0) {
+                playSound('click');
+                session.cardIndex--;
+                render();
+            }
+        }
+
+        function nextConceptCard() {
+            const lvl = CURRICULUM[session.subjectId].levels.find(l => l.id === session.levelId);
+            playSound('click');
+            if (session.cardIndex < lvl.concepts.length - 1) {
+                session.cardIndex++;
+            } else {
+                session.stage = 'practice';
+                session.qIndex = 0;
+                session.selectedOption = null;
+                session.isAnswered = false;
+                session.showHint = false;
+            }
+            render();
+        }
+
+        function handlePracticeAnswer(idx) {
+            if (session.isAnswered) return;
+            const lvl = CURRICULUM[session.subjectId].levels.find(l => l.id === session.levelId);
+            const qObj = lvl.practice[session.qIndex];
+
+            session.selectedOption = idx;
+            if (idx === qObj.answer) {
+                playSound('correct');
+                session.isAnswered = true;
+                session.showHint = false;
+            } else {
+                playSound('wrong');
+                session.showHint = true;
+            }
+            render();
+        }
+
+        function nextPracticeQuestion() {
+            const lvl = CURRICULUM[session.subjectId].levels.find(l => l.id === session.levelId);
+            playSound('click');
+            if (session.qIndex < lvl.practice.length - 1) {
+                session.qIndex++;
+                session.selectedOption = null;
+                session.isAnswered = false;
+                session.showHint = false;
+            } else {
+                session.stage = 'evaluation';
+                session.qIndex = 0;
+                session.selectedOption = null;
+                session.isAnswered = false;
+                session.evalScore = 0;
+            }
+            render();
+        }
+
+        function handleEvaluationAnswer(idx) {
+            if (session.isAnswered) return;
+            const lvl = CURRICULUM[session.subjectId].levels.find(l => l.id === session.levelId);
+            const qObj = lvl.evaluation[session.qIndex];
+
+            session.selectedOption = idx;
+            session.isAnswered = true;
+
+            if (idx === qObj.answer) {
+                playSound('correct');
+                session.evalScore++;
+            } else {
+                playSound('wrong');
+            }
+            render();
+        }
+
+        function nextEvaluationQuestion() {
+            const lvl = CURRICULUM[session.subjectId].levels.find(l => l.id === session.levelId);
+            if (session.qIndex < lvl.evaluation.length - 1) {
+                playSound('click');
+                session.qIndex++;
+                session.selectedOption = null;
+                session.isAnswered = false;
+                render();
+            } else {
+                finishEvaluation();
+            }
+        }
+
+        function finishEvaluation() {
+            const subj = CURRICULUM[session.subjectId];
+            const totalLevels = subj.levels.length;
+            const score = session.evalScore;
+            session.passed = score >= 4;
+
+            if (score === 5) session.earnedStars = 3;
+            else if (score === 4) session.earnedStars = 2;
+            else if (score === 3) session.earnedStars = 1;
+            else session.earnedStars = 0;
+
+            if (session.passed) {
+                const prog = appState.progress[session.subjectId];
+                if (session.earnedStars > (prog.stars[session.levelId] || 0)) {
+                    prog.stars[session.levelId] = session.earnedStars;
+                }
+                if (session.levelId === prog.unlockedLevel && prog.unlockedLevel < totalLevels) {
+                    prog.unlockedLevel += 1;
+                }
+                recordDailyActivity();
+                playSound('fanfare');
+                launchConfetti();
+            } else {
+                playSound('wrong');
+            }
+
+            session.stage = 'result';
+            render();
+        }
+
+        /* ==========================================================================
+           8. INISIALISASI APLIKASI
+           ========================================================================== */
+        window.onload = function () {
+            loadState();
+            updateHeaderStats();
+            render();
+        };
+    </script>
+</body>
+</html>
